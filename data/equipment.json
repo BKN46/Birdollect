@@ -1,0 +1,232 @@
+[
+  {
+    "id": "cellphone_basic",
+    "name": "Basic cellphone",
+    "name_cn": "普通手机",
+    "slot": "camera",
+    "tier": 1,
+    "price": 0,
+    "stats": {"camera_quality": 0.5, "battery_drain": 1.0},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "cellphone_premium",
+    "name": "Premium cellphone",
+    "name_cn": "摄影手机",
+    "slot": "camera",
+    "tier": 1,
+    "price": 0,
+    "stats": {"camera_quality": 0.75, "battery_drain": 1.2},
+    "unlock_requirements": {"money": 500}
+  },
+  {
+    "id": "camera_starter",
+    "name": "Starter Camera",
+    "name_cn": "入门相机",
+    "slot": "camera",
+    "tier": 1,
+    "price": 0,
+    "stats": {"camera_quality": 1.0, "battery_drain": 1.0},
+    "unlock_requirements": {"money": 1000}
+  },
+  {
+    "id": "camera_mid",
+    "name": "Mid-range Camera",
+    "name_cn": "中端相机",
+    "slot": "camera",
+    "tier": 2,
+    "price": 2000,
+    "stats": {"camera_quality": 2.0, "battery_drain": 1.5},
+    "unlock_requirements": {"money": 2000}
+  },
+  {
+    "id": "camera_pro",
+    "name": "Professional Camera",
+    "name_cn": "专业相机",
+    "slot": "camera",
+    "tier": 3,
+    "price": 8000,
+    "stats": {"camera_quality": 3.5, "battery_drain": 2.0},
+    "unlock_requirements": {"money": 8000, "aesthetics_level": 15}
+  },
+  {
+    "id": "lens_starter",
+    "name": "Kit Lens",
+    "name_cn": "套机镜头",
+    "slot": "lens",
+    "tier": 1,
+    "price": 0,
+    "stats": {"lens_reach": 0.2, "lens_handling_penalty": 0.0},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "lens_tele_200",
+    "name": "200mm Telephoto",
+    "name_cn": "200mm长焦",
+    "slot": "lens",
+    "tier": 2,
+    "price": 1500,
+    "stats": {"lens_reach": 0.5, "lens_handling_penalty": 0.15},
+    "unlock_requirements": {"money": 1500}
+  },
+  {
+    "id": "lens_tele_400",
+    "name": "400mm Telephoto",
+    "name_cn": "400mm长焦",
+    "slot": "lens",
+    "tier": 3,
+    "price": 5000,
+    "stats": {"lens_reach": 0.8, "lens_handling_penalty": 0.35},
+    "unlock_requirements": {"money": 5000, "telephoto_level": 10}
+  },
+  {
+    "id": "lens_tele_600",
+    "name": "600mm Super Telephoto",
+    "name_cn": "600mm超长焦",
+    "slot": "lens",
+    "tier": 4,
+    "price": 15000,
+    "stats": {"lens_reach": 1.0, "lens_handling_penalty": 0.55},
+    "unlock_requirements": {"money": 15000, "telephoto_level": 25}
+  },
+  {
+    "id": "clothing_starter",
+    "name": "Casual Wear",
+    "name_cn": "休闲服装",
+    "slot": "clothing",
+    "tier": 1,
+    "price": 0,
+    "stats": {"clothing_stealth": 0.0},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "clothing_camo",
+    "name": "Camouflage Jacket",
+    "name_cn": "迷彩外套",
+    "slot": "clothing",
+    "tier": 2,
+    "price": 800,
+    "stats": {"clothing_stealth": 0.3},
+    "unlock_requirements": {"money": 800}
+  },
+  {
+    "id": "clothing_ghillie",
+    "name": "Ghillie Suit",
+    "name_cn": "吉利服",
+    "slot": "clothing",
+    "tier": 3,
+    "price": 3000,
+    "stats": {"clothing_stealth": 0.6},
+    "unlock_requirements": {"money": 3000, "stealth_level": 15}
+  },
+  {
+    "id": "backpack_starter",
+    "name": "Starter Day Pack",
+    "name_cn": "轻便日包",
+    "slot": "backpack",
+    "tier": 1,
+    "price": 0,
+    "stats": {"storage_bonus": 0, "battery_bonus": 0, "food_bonus": 0},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "backpack_field_kit",
+    "name": "Field Kit Backpack",
+    "name_cn": "野拍工具包",
+    "slot": "backpack",
+    "tier": 2,
+    "price": 900,
+    "stats": {"storage_bonus": 80, "battery_bonus": 30, "food_bonus": 30},
+    "unlock_requirements": {"money": 900, "packing_level": 5}
+  },
+  {
+    "id": "backpack_expedition",
+    "name": "Expedition Backpack",
+    "name_cn": "远行背包",
+    "slot": "backpack",
+    "tier": 3,
+    "price": 2600,
+    "stats": {"storage_bonus": 180, "battery_bonus": 60, "food_bonus": 60},
+    "unlock_requirements": {"money": 2600, "packing_level": 12}
+  },
+  {
+    "id": "backpack_mountain_frame",
+    "name": "Mountain Frame Pack",
+    "name_cn": "山地框架包",
+    "slot": "backpack",
+    "tier": 4,
+    "price": 6200,
+    "stats": {"storage_bonus": 320, "battery_bonus": 120, "food_bonus": 120},
+    "unlock_requirements": {"money": 6200, "packing_level": 24}
+  },
+  {
+    "id": "storage_card_64",
+    "name": "64GB Storage Card",
+    "name_cn": "64GB存储卡",
+    "slot": "supply",
+    "tier": 1,
+    "price": 200,
+    "stats": {"storage_bonus": 50},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "storage_card_128",
+    "name": "128GB Storage Card",
+    "name_cn": "128GB存储卡",
+    "slot": "supply",
+    "tier": 2,
+    "price": 500,
+    "stats": {"storage_bonus": 120},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "hard_drive_portable_256",
+    "name": "256GB Portable Drive",
+    "name_cn": "256GB便携硬盘",
+    "slot": "hard_drive",
+    "tier": 1,
+    "price": 600,
+    "stats": {"hard_drive_bonus": 262144},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "hard_drive_desktop_1tb",
+    "name": "1TB Desktop Drive",
+    "name_cn": "1TB桌面硬盘",
+    "slot": "hard_drive",
+    "tier": 2,
+    "price": 1800,
+    "stats": {"hard_drive_bonus": 1048576},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "battery_spare",
+    "name": "Spare Battery",
+    "name_cn": "备用电池",
+    "slot": "supply",
+    "tier": 1,
+    "price": 300,
+    "stats": {"battery_bonus": 30},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "food_basic",
+    "name": "Trail Mix",
+    "name_cn": "能量混合坚果",
+    "slot": "supply",
+    "tier": 1,
+    "price": 50,
+    "stats": {"food_bonus": 30},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "food_bento",
+    "name": "Bento Box",
+    "name_cn": "便当",
+    "slot": "supply",
+    "tier": 2,
+    "price": 100,
+    "stats": {"food_bonus": 60},
+    "unlock_requirements": {}
+  }
+]

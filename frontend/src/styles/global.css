@@ -1,0 +1,263 @@
+/* Birdollect! Global Styles
+ * Visual: warm, paper-like, cute nature journal aesthetic
+ * Colors: cream, moss green, light brown, lake blue, muted red
+ */
+
+/* Custom font */
+@font-face {
+  font-family: 'BirdollectFont';
+  src: url('/cwyjkas.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Primary palette */
+  --color-cream: #FFF8E7;
+  --color-cream-dark: #F5ECD7;
+  --color-paper: #FFFDF5;
+  --color-moss: #7A9E7E;
+  --color-moss-dark: #5C7E5F;
+  --color-brown: #B8956A;
+  --color-brown-light: #D4B896;
+  --color-lake: #6BA3BE;
+  --color-lake-light: #A8D4E6;
+  --color-red-muted: #C47D6D;
+  --color-text: #4A3F35;
+  --color-text-light: #7A6F63;
+  --color-text-muted: #A89E94;
+
+  /* Card rarity colors */
+  --rarity-normal: #B8956A;
+  --rarity-silver: #A8B4C0;
+  --rarity-gold: #ffd061;
+  --rarity-competition: #8B5CF6;
+  --rarity-collection: #EC4899;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* Border radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(74, 63, 53, 0.08);
+  --shadow-md: 0 4px 12px rgba(74, 63, 53, 0.1);
+  --shadow-lg: 0 8px 24px rgba(74, 63, 53, 0.12);
+
+  /* Font */
+  --font-body: 'BirdollectFont', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'BirdollectFont', Georgia, serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-body);
+  background:
+    radial-gradient(circle at top left, rgba(122, 158, 126, 0.16), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(184, 149, 106, 0.2), transparent 30%),
+    linear-gradient(180deg, #fff9ea 0%, #f6eddc 100%);
+  color: var(--color-text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Bird pattern background texture — visible dual-layer drift */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: -320px;
+  z-index: 0;
+  pointer-events: none;
+  background-repeat: repeat;
+  mix-blend-mode: multiply;
+}
+
+body::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cg fill='%23B8956A'%3E%3Cpath d='M1.8 5.2C1.8 2.2 4.8 1 7.1 2L9.5 1.4C8.7 2.5 9.3 4.4 7.2 5.3L9.4 7.3 7.2 6.4C4.9 7.5 2.8 7.3 1.8 5.2Z' transform='translate(20,24) scale(3.2) rotate(18,5,4)' opacity='.16'/%3E%3Cpath d='M1.8 5.2C1.8 2.2 4.8 1 7.1 2L9.5 1.4C8.7 2.5 9.3 4.4 7.2 5.3L9.4 7.3 7.2 6.4C4.9 7.5 2.8 7.3 1.8 5.2Z' transform='translate(110,42) scale(2.5) rotate(-28,5,4)' opacity='.14'/%3E%3Cpath d='M1.8 5.2C1.8 2.2 4.8 1 7.1 2L9.5 1.4C8.7 2.5 9.3 4.4 7.2 5.3L9.4 7.3 7.2 6.4C4.9 7.5 2.8 7.3 1.8 5.2Z' transform='translate(48,118) scale(2.9) rotate(44,5,4)' opacity='.15'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: bird-pattern-drift-a 36s linear infinite;
+}
+
+body::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%237A9E7E'%3E%3Cpath d='M1.8 5.2C1.8 2.2 4.8 1 7.1 2L9.5 1.4C8.7 2.5 9.3 4.4 7.2 5.3L9.4 7.3 7.2 6.4C4.9 7.5 2.8 7.3 1.8 5.2Z' transform='translate(26,56) scale(2.2) rotate(-18,5,4)' opacity='.11'/%3E%3Cpath d='M1.8 5.2C1.8 2.2 4.8 1 7.1 2L9.5 1.4C8.7 2.5 9.3 4.4 7.2 5.3L9.4 7.3 7.2 6.4C4.9 7.5 2.8 7.3 1.8 5.2Z' transform='translate(138,26) scale(2.8) rotate(34,5,4)' opacity='.1'/%3E%3Cpath d='M1.8 5.2C1.8 2.2 4.8 1 7.1 2L9.5 1.4C8.7 2.5 9.3 4.4 7.2 5.3L9.4 7.3 7.2 6.4C4.9 7.5 2.8 7.3 1.8 5.2Z' transform='translate(104,150) scale(2.1) rotate(-52,5,4)' opacity='.12'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  animation: bird-pattern-drift-b 48s linear infinite;
+}
+
+@keyframes bird-pattern-drift-a {
+  from { background-position: 0 0; }
+  to { background-position: 180px -180px; }
+}
+
+@keyframes bird-pattern-drift-b {
+  from { background-position: 0 0; }
+  to { background-position: -220px 220px; }
+}
+
+/* Ensure all content sits above the bird pattern */
+body > #root {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-cream-dark);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-brown-light);
+  border-radius: var(--radius-full);
+}
+
+/* Utility classes */
+.container {
+  max-width: 480px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 640px;
+  }
+}
+
+/* Card base */
+.card {
+  background: var(--color-paper);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-cream-dark);
+}
+
+/* Button base */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-sm);
+  border: none;
+  border-radius: var(--radius-lg);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: var(--color-moss);
+  color: white;
+}
+.btn-primary:hover {
+  background: var(--color-moss-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+  background: var(--color-cream-dark);
+  color: var(--color-text);
+}
+.btn-secondary:hover {
+  background: var(--color-brown-light);
+}
+
+.btn-danger {
+  background: var(--color-red-muted);
+  color: white;
+}
+.btn-danger:hover {
+  opacity: 0.9;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Input base */
+.input {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 2px solid var(--color-cream-dark);
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  background: var(--color-paper);
+  color: var(--color-text);
+  transition: border-color 0.2s;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-moss);
+}
+
+/* Badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-common { background: var(--color-cream-dark); color: var(--color-text-light); }
+.badge-uncommon { background: #E8F5E9; color: #2E7D32; }
+.badge-rare { background: #E3F2FD; color: #1565C0; }
+.badge-epic { background: #F3E5F5; color: #7B1FA2; }
+.badge-legendary { background: #FFF3E0; color: #E65100; }
+
+/* Rarity borders for cards */
+.rarity-silver { border: 2px solid var(--rarity-silver); }
+.rarity-gold { border: 2px solid var(--rarity-gold); }
+.rarity-competition { border: 2px solid var(--rarity-competition); }
+.rarity-collection { border: 2px solid var(--rarity-collection); box-shadow: 0 0 12px rgba(236, 72, 153, 0.2); }
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s ease-out;
+}

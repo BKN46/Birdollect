@@ -1,0 +1,163 @@
+/* Regions page styles */
+
+.regions-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  color: var(--color-text);
+}
+
+.loading {
+  text-align: center;
+  padding: var(--space-2xl);
+  color: var(--color-text-muted);
+}
+
+.travel-msg {
+  background: #F0F7F0;
+  color: var(--color-moss-dark);
+  text-align: center;
+  font-weight: 500;
+}
+
+/* Region selection grid */
+.region-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-sm);
+}
+
+.region-card-select {
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.region-card-select:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.region-card-select.cross-region {
+  border-left: 3px solid var(--color-brown);
+}
+
+.region-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.region-name {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+}
+
+.region-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.cross-region-tag {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--color-brown);
+  font-weight: 500;
+  font-size: 0.75rem;
+}
+
+/* Region detail / location list */
+.region-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.btn-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  background: none;
+  border: none;
+  color: var(--color-moss);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  align-self: flex-start;
+}
+
+.btn-text:hover {
+  color: var(--color-moss-dark);
+}
+
+.cross-region-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  background: #fef3e0;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  color: var(--color-brown);
+  font-weight: 500;
+}
+
+.locations-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.location-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-sm);
+}
+
+.location-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.location-icon {
+  color: var(--color-moss);
+}
+
+.location-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.location-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.location-meta {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.cross-tag {
+  color: var(--color-brown);
+  font-weight: 500;
+}
+
+.btn-sm {
+  padding: var(--space-xs) var(--space-md);
+  font-size: 0.8rem;
+}

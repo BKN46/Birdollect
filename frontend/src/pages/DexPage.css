@@ -1,0 +1,372 @@
+/* Dex page styles */
+
+.dex-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.dex-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.progress-circle {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.progress-number {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-moss-dark);
+}
+
+.progress-total {
+  font-size: 1rem;
+  color: var(--color-text-muted);
+}
+
+.progress-bar-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.progress-percent {
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+  text-align: right;
+}
+
+.empty-dex {
+  text-align: center;
+  padding: var(--space-2xl);
+  color: var(--color-text-muted);
+}
+
+.dex-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-sm);
+}
+
+.dex-entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dex-entry:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.dex-entry.is-unowned {
+  opacity: 0.82;
+  border-style: dashed;
+}
+
+.dex-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dex-bird-name {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.iucn-badge {
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+}
+
+.dex-bird-en {
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+  font-style: italic;
+}
+
+.dex-meta {
+  display: flex;
+  gap: var(--space-md);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.dex-entry-state {
+  font-size: 0.74rem;
+}
+
+.dex-entry-state.is-owned {
+  color: var(--color-moss-dark);
+}
+
+.dex-entry-state.is-unowned {
+  color: var(--color-brown);
+}
+
+.dex-modal-backdrop,
+.dex-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  background: rgba(74, 63, 53, 0.42);
+  backdrop-filter: blur(6px);
+}
+
+.dex-lightbox {
+  z-index: 320;
+  background: rgba(30, 25, 20, 0.7);
+}
+
+.dex-modal {
+  width: min(900px, 100%);
+  max-height: min(90vh, 900px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.dex-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.dex-modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: 4px;
+}
+
+.dex-modal-title {
+  font-size: 1.35rem;
+  color: var(--color-text);
+}
+
+.dex-modal-subtitle {
+  font-size: 0.86rem;
+  color: var(--color-text-light);
+}
+
+.dex-close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-cream-dark);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.dex-modal-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+}
+
+.dex-behavior-list {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.behavior-panel {
+  border: 1px solid var(--color-cream-dark);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+  background: rgba(255, 253, 245, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.behavior-panel.undiscovered {
+  opacity: 0.72;
+}
+
+.behavior-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.behavior-name-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.behavior-name {
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.behavior-name-en {
+  font-size: 0.78rem;
+  color: var(--color-text-light);
+}
+
+.behavior-status {
+  border-radius: var(--radius-full);
+  padding: 2px 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.behavior-status.is-discovered {
+  background: rgba(122, 158, 126, 0.14);
+  color: var(--color-moss-dark);
+}
+
+.behavior-status.is-undiscovered {
+  background: rgba(184, 149, 106, 0.16);
+  color: var(--color-brown);
+}
+
+.behavior-empty {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  padding: var(--space-sm);
+  background: var(--color-cream);
+  border-radius: var(--radius-sm);
+}
+
+.behavior-empty.is-discovered {
+  color: var(--color-brown);
+}
+
+.behavior-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-sm);
+}
+
+.behavior-card {
+  border: 1px solid var(--color-cream-dark);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-paper);
+  text-align: left;
+  cursor: pointer;
+}
+
+.behavior-card-image {
+  aspect-ratio: 3 / 2;
+  background: #f3ead9;
+}
+
+.behavior-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.behavior-card-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+}
+
+.behavior-card-placeholder.large {
+  min-height: 320px;
+  font-size: 0.9rem;
+}
+
+.behavior-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-sm);
+}
+
+.behavior-card-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.behavior-card-meta,
+.behavior-card-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: var(--color-text-light);
+}
+
+.behavior-card-action {
+  color: var(--color-moss-dark);
+  align-items: center;
+}
+
+.dex-lightbox-content {
+  width: min(780px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  position: relative;
+}
+
+.dex-lightbox-image {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: #f5eedf;
+}
+
+.dex-lightbox-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.dex-lightbox-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  color: var(--color-text-light);
+}
+
+.dex-lightbox-meta h4 {
+  color: var(--color-text);
+}
+
+.lightbox-close {
+  position: absolute;
+  right: var(--space-md);
+  top: var(--space-md);
+  z-index: 1;
+}

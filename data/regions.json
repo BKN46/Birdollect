@@ -1,0 +1,238 @@
+[
+  {
+    "id": "northeast",
+    "name": "Northeast",
+    "name_cn": "东北区",
+    "is_starter": true,
+    "locations": [
+      {
+        "id": "ne_city_park",
+        "name": "City Park",
+        "name_cn": "城市公园",
+        "location_type": "park",
+        "travel_minutes": 30,
+        "scene_tags": ["morning", "understory", "open_sky"],
+        "unlock_requirements": {}
+      },
+      {
+        "id": "ne_river_wetland",
+        "name": "River Wetland",
+        "name_cn": "河岸湿地",
+        "location_type": "wetland",
+        "travel_minutes": 60,
+        "scene_tags": ["waterside", "morning", "open_sky"],
+        "unlock_requirements": {"scouting_level": 5}
+      },
+      {
+        "id": "ne_mountain_forest",
+        "name": "Mountain Forest Edge",
+        "name_cn": "山地林缘",
+        "location_type": "forest",
+        "travel_minutes": 120,
+        "scene_tags": ["understory", "morning", "shrub"],
+        "unlock_requirements": {"scouting_level": 10}
+      },
+      {
+        "id": "ne_village",
+        "name": "Rural Village",
+        "name_cn": "村落农田",
+        "location_type": "village",
+        "travel_minutes": 90,
+        "scene_tags": ["open_sky", "morning"],
+        "unlock_requirements": {"scouting_level": 5}
+      }
+    ]
+  },
+  {
+    "id": "north_china",
+    "name": "North China",
+    "name_cn": "华北区",
+    "is_starter": true,
+    "locations": [
+      {
+        "id": "nc_city_park",
+        "name": "Imperial Garden Park",
+        "name_cn": "皇家园林公园",
+        "location_type": "park",
+        "travel_minutes": 30,
+        "scene_tags": ["morning", "understory", "waterside"],
+        "unlock_requirements": {}
+      },
+      {
+        "id": "nc_reservoir",
+        "name": "Reservoir Wetland",
+        "name_cn": "水库湿地",
+        "location_type": "wetland",
+        "travel_minutes": 90,
+        "scene_tags": ["waterside", "open_sky"],
+        "unlock_requirements": {"scouting_level": 5}
+      },
+      {
+        "id": "nc_mountain",
+        "name": "Taihang Mountain",
+        "name_cn": "太行山林地",
+        "location_type": "forest",
+        "travel_minutes": 180,
+        "scene_tags": ["understory", "shrub", "morning"],
+        "unlock_requirements": {"scouting_level": 15}
+      }
+    ]
+  },
+  {
+    "id": "central",
+    "name": "Central China",
+    "name_cn": "华中区",
+    "is_starter": true,
+    "locations": [
+      {
+        "id": "cc_lake_park",
+        "name": "Lakeside Park",
+        "name_cn": "湖畔公园",
+        "location_type": "park",
+        "travel_minutes": 30,
+        "scene_tags": ["waterside", "morning", "open_sky"],
+        "unlock_requirements": {}
+      },
+      {
+        "id": "cc_yangtze_wetland",
+        "name": "Yangtze Wetland",
+        "name_cn": "长江湿地",
+        "location_type": "wetland",
+        "travel_minutes": 120,
+        "scene_tags": ["waterside", "open_sky"],
+        "unlock_requirements": {"scouting_level": 10}
+      },
+      {
+        "id": "cc_hill_forest",
+        "name": "Hill Forest",
+        "name_cn": "丘陵林地",
+        "location_type": "forest",
+        "travel_minutes": 150,
+        "scene_tags": ["understory", "shrub"],
+        "unlock_requirements": {"scouting_level": 15}
+      }
+    ]
+  },
+  {
+    "id": "south",
+    "name": "South China",
+    "name_cn": "华南区",
+    "is_starter": true,
+    "locations": [
+      {
+        "id": "sc_mangrove",
+        "name": "Mangrove Park",
+        "name_cn": "红树林公园",
+        "location_type": "shore",
+        "travel_minutes": 30,
+        "scene_tags": ["waterside", "morning", "shrub"],
+        "unlock_requirements": {}
+      },
+      {
+        "id": "sc_tropical_garden",
+        "name": "Tropical Garden",
+        "name_cn": "热带花园",
+        "location_type": "park",
+        "travel_minutes": 45,
+        "scene_tags": ["understory", "morning"],
+        "unlock_requirements": {}
+      },
+      {
+        "id": "sc_coastal_wetland",
+        "name": "Coastal Wetland",
+        "name_cn": "沿海湿地",
+        "location_type": "wetland",
+        "travel_minutes": 90,
+        "scene_tags": ["waterside", "open_sky"],
+        "unlock_requirements": {"scouting_level": 5}
+      },
+      {
+        "id": "sc_rainforest",
+        "name": "Tropical Rainforest",
+        "name_cn": "热带雨林",
+        "location_type": "forest",
+        "travel_minutes": 240,
+        "scene_tags": ["understory", "shrub", "morning"],
+        "unlock_requirements": {"scouting_level": 20}
+      }
+    ]
+  },
+  {
+    "id": "mongolia_xinjiang",
+    "name": "Mongolia-Xinjiang",
+    "name_cn": "蒙新区",
+    "is_starter": false,
+    "locations": [
+      {
+        "id": "mx_grassland",
+        "name": "Steppe Grassland",
+        "name_cn": "草原草甸",
+        "location_type": "grassland",
+        "travel_minutes": 360,
+        "scene_tags": ["open_sky", "morning"],
+        "unlock_requirements": {"scouting_level": 15}
+      },
+      {
+        "id": "mx_desert_oasis",
+        "name": "Desert Oasis",
+        "name_cn": "沙漠绿洲",
+        "location_type": "wetland",
+        "travel_minutes": 480,
+        "scene_tags": ["waterside", "open_sky"],
+        "unlock_requirements": {"scouting_level": 25}
+      }
+    ]
+  },
+  {
+    "id": "qinghai_tibet",
+    "name": "Qinghai-Tibet",
+    "name_cn": "青藏区",
+    "is_starter": false,
+    "locations": [
+      {
+        "id": "qt_alpine_meadow",
+        "name": "Alpine Meadow",
+        "name_cn": "高山草甸",
+        "location_type": "grassland",
+        "travel_minutes": 480,
+        "scene_tags": ["open_sky", "morning"],
+        "unlock_requirements": {"scouting_level": 20}
+      },
+      {
+        "id": "qt_plateau_lake",
+        "name": "Plateau Lake",
+        "name_cn": "高原湖泊",
+        "location_type": "wetland",
+        "travel_minutes": 600,
+        "scene_tags": ["waterside", "open_sky"],
+        "unlock_requirements": {"scouting_level": 30}
+      }
+    ]
+  },
+  {
+    "id": "hengduan",
+    "name": "Hengduan Mountains",
+    "name_cn": "横断山区",
+    "is_starter": false,
+    "locations": [
+      {
+        "id": "hd_valley_forest",
+        "name": "Valley Forest",
+        "name_cn": "峡谷林地",
+        "location_type": "forest",
+        "travel_minutes": 420,
+        "scene_tags": ["understory", "shrub", "morning"],
+        "unlock_requirements": {"scouting_level": 20}
+      },
+      {
+        "id": "hd_alpine_shrub",
+        "name": "Alpine Shrubland",
+        "name_cn": "高山灌丛",
+        "location_type": "grassland",
+        "travel_minutes": 540,
+        "scene_tags": ["shrub", "open_sky"],
+        "unlock_requirements": {"scouting_level": 30}
+      }
+    ]
+  }
+]

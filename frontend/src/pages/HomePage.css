@@ -1,0 +1,208 @@
+/* Home page styles */
+
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.status-card {
+  background: linear-gradient(135deg, var(--color-paper) 0%, #F5F0E0 100%);
+}
+
+.status-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-md);
+}
+
+.status-state {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.status-region {
+  font-size: 0.85rem;
+  color: var(--color-text-light);
+  background: var(--color-cream-dark);
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-full);
+}
+
+.status-supplies {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-md);
+}
+
+.supply-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.supply-label {
+  font-size: 0.8rem;
+  width: 60px;
+  flex-shrink: 0;
+}
+
+.supply-track {
+  flex: 1;
+  height: 8px;
+  background: var(--color-cream-dark);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.supply-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.5s ease;
+}
+
+.supply-fill.battery { background: #66BB6A; }
+.supply-fill.food { background: #FFA726; }
+.supply-fill.storage { background: var(--color-lake); }
+
+.supply-value {
+  font-size: 0.75rem;
+  color: var(--color-text-light);
+  width: 60px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.home-nearby-hint {
+  font-size: 0.8rem;
+  color: var(--color-moss);
+  text-align: center;
+  padding: var(--space-xs) 0;
+}
+
+.status-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.status-actions .btn {
+  flex: 1;
+}
+
+/* Equipment */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  margin-bottom: var(--space-sm);
+  color: var(--color-text);
+}
+
+.equipment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+}
+
+.equipment-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm);
+  background: var(--color-cream);
+  border-radius: var(--radius-sm);
+}
+
+.eq-icon {
+  font-size: 1.5rem;
+}
+
+.eq-name {
+  font-size: 0.75rem;
+  color: var(--color-text-light);
+  text-align: center;
+  word-break: break-all;
+}
+
+/* Tick results */
+.tick-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.empty-ticks {
+  text-align: center;
+  color: var(--color-text-muted);
+  padding: var(--space-xl);
+}
+
+.empty-ticks .hint {
+  font-size: 0.85rem;
+  margin-top: var(--space-sm);
+}
+
+.tick-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.tick-summary-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.tick-summary {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-text);
+  margin: 0;
+  flex: 1;
+}
+
+.tick-time {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.encounter {
+  padding: var(--space-sm);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+.encounter.success {
+  background: #F0F7F0;
+  border-left: 3px solid var(--color-moss);
+}
+
+.encounter.miss {
+  background: var(--color-cream);
+  border-left: 3px solid var(--color-text-muted);
+}
+
+.encounter-flavor {
+  color: var(--color-text-light);
+  margin-bottom: var(--space-xs);
+}
+
+.encounter-reward {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.reward-likes, .reward-money {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.reward-likes { color: var(--color-lake); }
+.reward-money { color: var(--color-brown); }

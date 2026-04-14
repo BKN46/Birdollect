@@ -1,0 +1,95 @@
+[
+  {
+    "id": "scouting",
+    "name": "Scouting",
+    "name_cn": "寻鸟",
+    "max_level": 50,
+    "xp_curve_base": 100,
+    "xp_curve_exponent": 1.5,
+    "unlocks": {
+      "5": "Unlock suburban locations",
+      "10": "Unlock wetland locations",
+      "20": "Unlock cross-region travel",
+      "30": "Unlock remote locations",
+      "40": "Unlock high-altitude locations"
+    }
+  },
+  {
+    "id": "stealth",
+    "name": "Stealth",
+    "name_cn": "隐匿",
+    "max_level": 50,
+    "xp_curve_base": 100,
+    "xp_curve_exponent": 1.5,
+    "unlocks": {
+      "10": "Reduce alertness penalty by 10%",
+      "25": "Reduce alertness penalty by 25%",
+      "40": "Reduce alertness penalty by 40%"
+    }
+  },
+  {
+    "id": "snap",
+    "name": "Snap",
+    "name_cn": "抓拍",
+    "max_level": 50,
+    "xp_curve_base": 100,
+    "xp_curve_exponent": 1.5,
+    "unlocks": {
+      "10": "Improved action shot success",
+      "25": "High-agility behavior bonus",
+      "40": "Master snap reflexes"
+    }
+  },
+  {
+    "id": "telephoto",
+    "name": "Telephoto",
+    "name_cn": "长焦使用",
+    "max_level": 50,
+    "xp_curve_base": 100,
+    "xp_curve_exponent": 1.5,
+    "unlocks": {
+      "10": "Reduce lens handling penalty by 15%",
+      "25": "Reduce lens handling penalty by 30%",
+      "40": "Reduce lens handling penalty by 50%"
+    }
+  },
+  {
+    "id": "aesthetics",
+    "name": "Aesthetics",
+    "name_cn": "审美",
+    "max_level": 50,
+    "xp_curve_base": 100,
+    "xp_curve_exponent": 1.5,
+    "unlocks": {
+      "10": "High-rarity card pool +5%",
+      "25": "High-rarity card pool +10%",
+      "40": "High-rarity card pool +20%"
+    }
+  },
+  {
+    "id": "packing",
+    "name": "Packing",
+    "name_cn": "收纳",
+    "max_level": 50,
+    "xp_curve_base": 100,
+    "xp_curve_exponent": 1.5,
+    "unlocks": {
+      "10": "Backpack capacity +20%",
+      "25": "Backpack capacity +50%",
+      "40": "Backpack capacity +100%"
+    }
+  },
+  {
+    "id": "travel",
+    "name": "Travel",
+    "name_cn": "旅行",
+    "max_level": 50,
+    "xp_curve_base": 100,
+    "xp_curve_exponent": 1.5,
+    "unlocks": {
+      "10": "Travel time -10%",
+      "25": "Travel time -25%",
+      "40": "Travel time -40%"
+    }
+  }
+]

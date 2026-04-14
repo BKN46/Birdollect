@@ -1,0 +1,66 @@
+[
+  {
+    "id": "perching",
+    "name": "Perching",
+    "name_cn": "停栖",
+    "agility_modifier": 0.1,
+    "rarity_weight": 1.0,
+    "group_capable": false
+  },
+  {
+    "id": "foraging",
+    "name": "Foraging",
+    "name_cn": "觅食",
+    "agility_modifier": 0.25,
+    "rarity_weight": 0.9,
+    "group_capable": true
+  },
+  {
+    "id": "singing",
+    "name": "Singing",
+    "name_cn": "鸣唱",
+    "agility_modifier": 0.15,
+    "rarity_weight": 0.7,
+    "group_capable": false
+  },
+  {
+    "id": "flying",
+    "name": "Flying",
+    "name_cn": "飞行",
+    "agility_modifier": 0.85,
+    "rarity_weight": 0.5,
+    "group_capable": true
+  },
+  {
+    "id": "takeoff",
+    "name": "Takeoff",
+    "name_cn": "起飞",
+    "agility_modifier": 0.9,
+    "rarity_weight": 0.35,
+    "group_capable": true
+  },
+  {
+    "id": "drinking",
+    "name": "Drinking",
+    "name_cn": "饮水",
+    "agility_modifier": 0.15,
+    "rarity_weight": 0.6,
+    "group_capable": true
+  },
+  {
+    "id": "preening",
+    "name": "Preening",
+    "name_cn": "梳羽",
+    "agility_modifier": 0.1,
+    "rarity_weight": 0.5,
+    "group_capable": false
+  },
+  {
+    "id": "courtship",
+    "name": "Courtship",
+    "name_cn": "求偶",
+    "agility_modifier": 0.2,
+    "rarity_weight": 0.25,
+    "group_capable": false
+  }
+]

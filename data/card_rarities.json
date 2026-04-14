@@ -1,0 +1,42 @@
+[
+  {
+    "id": "normal",
+    "name": "Normal",
+    "name_cn": "普通",
+    "base_probability": 0.90,
+    "value_multiplier": 1.0,
+    "border_style": "default"
+  },
+  {
+    "id": "silver",
+    "name": "Silver",
+    "name_cn": "银牌",
+    "base_probability": 0.08,
+    "value_multiplier": 1.5,
+    "border_style": "silver_border"
+  },
+  {
+    "id": "gold",
+    "name": "Gold",
+    "name_cn": "金牌",
+    "base_probability": 0.015,
+    "value_multiplier": 3.0,
+    "border_style": "gold_border"
+  },
+  {
+    "id": "competition",
+    "name": "Competition",
+    "name_cn": "竞赛级",
+    "base_probability": 0.0045,
+    "value_multiplier": 6.0,
+    "border_style": "holographic"
+  },
+  {
+    "id": "collection",
+    "name": "Collection",
+    "name_cn": "收藏级",
+    "base_probability": 0.0005,
+    "value_multiplier": 15.0,
+    "border_style": "prismatic"
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "shop_camera",
+    "name": "Camera Shop",
+    "name_cn": "相机商店",
+    "items": ["cellphone_premium", "camera_starter", "camera_mid", "camera_pro"]
+  },
+  {
+    "id": "shop_lens",
+    "name": "Lens Shop",
+    "name_cn": "镜头商店",
+    "items": ["lens_starter", "lens_tele_200", "lens_tele_400", "lens_tele_600"]
+  },
+  {
+    "id": "shop_clothing",
+    "name": "Clothing Shop",
+    "name_cn": "服装商店",
+    "items": ["clothing_starter", "clothing_camo", "clothing_ghillie"]
+  },
+  {
+    "id": "shop_backpack",
+    "name": "Backpack Shop",
+    "name_cn": "背包商店",
+    "items": ["backpack_starter", "backpack_field_kit", "backpack_expedition", "backpack_mountain_frame"]
+  },
+  {
+    "id": "shop_supplies",
+    "name": "Supply Shop",
+    "name_cn": "补给商店",
+    "items": ["storage_card_64", "storage_card_128", "battery_spare", "food_basic", "food_bento"]
+  },
+  {
+    "id": "shop_hard_drive",
+    "name": "Storage Shop",
+    "name_cn": "硬盘商店",
+    "items": ["hard_drive_portable_256", "hard_drive_desktop_1tb"]
+  }
+]

@@ -1,0 +1,410 @@
+/* Inventory page styles */
+
+.inventory-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.inventory-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.inventory-title-row {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  font-size: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.inventory-disk-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inventory-disk-text {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+
+.storage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 253, 245, 0.88);
+  border: 1px solid var(--color-cream-dark);
+  color: var(--color-text-light);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.storage-pill strong {
+  color: var(--color-moss-dark);
+}
+
+.inventory-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.inventory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.inventory-toolbar-secondary {
+  justify-content: space-between;
+}
+
+.inventory-search-field {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  font-size: 10px;
+  gap: var(--space-sm);
+  padding: 10px 12px;
+  border: 1px solid var(--color-cream-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-text-light);
+}
+
+.inventory-search-input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 10px;
+}
+
+.inventory-search-input:focus {
+  outline: none;
+}
+
+.inventory-select-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--color-text-light);
+}
+
+.inventory-select-field select {
+  min-width: 130px;
+  padding: var(--space-xs);
+  border: 1px solid var(--color-cream-dark);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 10px;
+}
+
+.storage-header {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.storage-progress-track {
+  width: 100%;
+  height: 10px;
+  background: var(--color-cream-dark);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.storage-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-lake), var(--color-moss));
+  border-radius: var(--radius-full);
+}
+
+.storage-progress-track.compact {
+  height: 8px;
+}
+
+.storage-text {
+  font-size: 10px;
+  color: var(--color-text-light);
+}
+
+.storage-hint {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.inventory-bulk-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  font-size: 10px;
+}
+
+.inventory-results {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.empty-inventory {
+  text-align: center;
+  padding: var(--space-2xl) var(--space-md);
+  color: var(--color-text-muted);
+}
+
+.empty-icon {
+  font-size: 10px;
+  margin-bottom: var(--space-md);
+}
+
+.empty-inventory .hint {
+  font-size: 10px;
+  margin-top: var(--space-xs);
+}
+
+/* Card grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--space-sm);
+  align-items: start;
+}
+
+.card-cell {
+  position: relative;
+  height: 152px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.card-cell::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: var(--radius-md);
+  border: 2px solid transparent;
+  pointer-events: none;
+}
+
+.card-cell.selected::after {
+  border-color: var(--color-moss);
+}
+
+.card-item {
+  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150%;
+  background: var(--color-paper);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid var(--color-cream-dark);
+  transform: scale(0.67);
+  transform-origin: top left;
+  transition: box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.card-cell:hover .card-item {
+  box-shadow: var(--shadow-md);
+}
+
+.card-cell.selected .card-item {
+  box-shadow: 0 10px 18px rgba(122, 158, 126, 0.28);
+}
+
+/* Rarity border colors */
+.card-item.rarity-silver {
+  border-color: var(--rarity-silver);
+}
+
+.card-item.rarity-gold {
+  border-color: var(--rarity-gold);
+}
+
+.card-item.rarity-competition {
+  border-color: var(--rarity-competition);
+}
+
+.card-item.rarity-collection {
+  border-color: var(--rarity-collection);
+  box-shadow: 0 0 8px rgba(231, 76, 60, 0.3);
+}
+
+/* Card image */
+.card-image-container {
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #f5f0e0;
+}
+
+.card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.placeholder-icon {
+  font-size: 10px;
+  opacity: 0.5;
+}
+
+.placeholder-text {
+  font-size: 10px;
+}
+
+/* Card info */
+.card-info {
+  padding: var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  margin: 6px;
+  padding-left: 6px;
+  padding-right: 6px;
+}
+
+.card-name {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.card-iucn-badge {
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.card-rarity-badge {
+  font-size: 10px;
+  color: var(--color-text-light);
+}
+
+.card-file-size {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.card-details {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.card-subtitle-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  font-size: 10px;
+  color: var(--color-text-light);
+}
+
+.card-subtitle-row span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-value-row {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.card-timestamp {
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+
+.card-lock-badge {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+  font-size: 10px;
+}
+
+@media (max-width: 640px) {
+  .inventory-header-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .storage-pill {
+    align-self: stretch;
+    justify-content: space-between;
+  }
+
+  .inventory-toolbar-secondary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .inventory-bulk-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+option {
+  font-size: 10px;
+}

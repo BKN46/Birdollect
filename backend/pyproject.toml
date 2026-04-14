@@ -1,0 +1,20 @@
+[project]
+name = "birdollect-backend"
+version = "0.1.0"
+description = "Birdollect! - A bird photography idle web game backend"
+requires-python = ">=3.12"
+
+[tool.pyright]
+typeCheckingMode = "strict"
+include = ["app"]
+exclude = ["**/__pycache__", ".venv", "alembic"]
+pythonVersion = "3.12"
+venvPath = "."
+venv = "venv"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "SIM"]
