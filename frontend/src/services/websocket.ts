@@ -10,6 +10,7 @@ import type { ArtReadyData, EquipmentArtReadyData, Player, TickResultData, WsMes
 export const EQUIPMENT_ART_READY_EVENT = 'birdollect:equipment-art-ready'
 
 let ws: WebSocket | null = null
+let activePlayerId: number | null = null
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
 let heartbeatTimer: ReturnType<typeof setInterval> | null = null
 let reconnectDelay = 1000
@@ -70,13 +71,21 @@ export async function wsRequest<T = Record<string, unknown>>(
 
 export function connectWebSocket(playerId: number): void {
   storedPlayerId = playerId
-  if (ws?.readyState === WebSocket.OPEN || ws?.readyState === WebSocket.CONNECTING) return
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer)
+    reconnectTimer = null
+  }
+
+  const hasReusableConnection = (
+    ws
+    && activePlayerId === playerId
+    && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)
+  )
+  if (hasReusableConnection) return
 
   // Clean up any existing socket
   if (ws) {
-    ws.onclose = null
-    ws.onerror = null
-    ws.close()
+    _closeActiveSocket('连接已重置')
   }
 
   // Create open-readiness promise
@@ -87,26 +96,43 @@ export function connectWebSocket(playerId: number): void {
 
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
   const url = `${protocol}//${window.location.host}/ws/${playerId}`
-  ws = new WebSocket(url)
+  const socket = new WebSocket(url)
+  ws = socket
+  activePlayerId = playerId
 
-  ws.onopen = () => {
+  socket.onopen = () => {
+    if (!_isActiveSocket(socket)) {
+      socket.close()
+      return
+    }
+
     reconnectDelay = 1000 // reset backoff
     _openResolve?.()
     _openResolve = null
     _openReject = null
     _openPromise = null
     usePlayerStore.getState().setConnected(true)
-    startHeartbeat()
+    startHeartbeat(socket)
 
     // Auto-sync to get fresh player state
-    wsRequest<Player>('sync').catch(() => {
-      localStorage.removeItem('birdollect_session')
-      usePlayerStore.getState().setPlayer(null)
-      disconnectWebSocket()
+    void wsRequest<Player>('sync').catch((error) => {
+      if (!_isActiveSocket(socket)) {
+        return
+      }
+
+      if (_isSessionInvalidError(error)) {
+        localStorage.removeItem('birdollect_session')
+        usePlayerStore.getState().setPlayer(null)
+        disconnectWebSocket()
+      }
     })
   }
 
-  ws.onmessage = (event: MessageEvent) => {
+  socket.onmessage = (event: MessageEvent) => {
+    if (!_isActiveSocket(socket)) {
+      return
+    }
+
     try {
       const msg = JSON.parse(event.data as string) as WsMessage
       handleMessage(msg)
@@ -115,7 +141,13 @@ export function connectWebSocket(playerId: number): void {
     }
   }
 
-  ws.onclose = () => {
+  socket.onclose = () => {
+    if (!_isActiveSocket(socket)) {
+      return
+    }
+
+    ws = null
+    activePlayerId = null
     usePlayerStore.getState().setConnected(false)
     stopHeartbeat()
 
@@ -138,7 +170,7 @@ export function connectWebSocket(playerId: number): void {
     }
   }
 
-  ws.onerror = (error) => {
+  socket.onerror = (error) => {
     void error
   }
 }
@@ -149,23 +181,43 @@ export function disconnectWebSocket(): void {
     clearTimeout(reconnectTimer)
     reconnectTimer = null
   }
+  _closeActiveSocket('连接已关闭')
+}
+
+// ── Internal helpers ─────────────────────────────────────
+
+function _isActiveSocket(socket: WebSocket): boolean {
+  return ws === socket
+}
+
+function _closeActiveSocket(reason: string): void {
+  usePlayerStore.getState().setConnected(false)
   stopHeartbeat()
-  _rejectAllPending('连接已关闭')
+  _rejectAllPending(reason)
   if (_openReject) {
-    _openReject(new Error('连接已关闭'))
+    _openReject(new Error(reason))
   }
   _openResolve = null
   _openReject = null
   _openPromise = null
   if (ws) {
+    ws.onopen = null
+    ws.onmessage = null
     ws.onclose = null
     ws.onerror = null
     ws.close()
     ws = null
   }
+  activePlayerId = null
 }
 
-// ── Internal helpers ─────────────────────────────────────
+function _isSessionInvalidError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false
+  }
+
+  return error.message === 'Player not found'
+}
 
 function _rejectAllPending(reason: string): void {
   for (const [, pending] of pendingRequests) {
@@ -175,11 +227,16 @@ function _rejectAllPending(reason: string): void {
   pendingRequests.clear()
 }
 
-function startHeartbeat(): void {
+function startHeartbeat(socket: WebSocket): void {
   stopHeartbeat()
   heartbeatTimer = setInterval(() => {
-    if (ws?.readyState === WebSocket.OPEN) {
-      ws.send('ping')
+    if (!_isActiveSocket(socket)) {
+      stopHeartbeat()
+      return
+    }
+
+    if (socket.readyState === WebSocket.OPEN) {
+      socket.send('ping')
     }
   }, 30000)
 }

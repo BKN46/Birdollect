@@ -11,18 +11,23 @@ export default defineConfig({
     },
   },
   server: {
-    port: 3000,
+    host: '0.0.0.0',
+    port: 36016,
+    strictPort: true,
+    allowedHosts: [
+      "toogle.club"
+    ],
     proxy: {
       '/data': {
-        target: 'http://localhost:8000',
+        target: 'http://toogle.club:36017',
         changeOrigin: true,
       },
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'http://toogle.club:36017',
         changeOrigin: true,
       },
       '/ws': {
-        target: 'ws://localhost:8000',
+        target: 'http://toogle.club:36017',
         ws: true,
       },
     },
