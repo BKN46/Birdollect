@@ -1,6 +1,7 @@
 """Database engine and session management."""
 
 from collections.abc import AsyncGenerator
+from importlib import import_module
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import (
@@ -16,7 +17,7 @@ settings = get_settings()
 
 engine = create_async_engine(
     settings.database_url,
-    echo=settings.debug,
+    echo=False,
 )
 
 async_session_factory = async_sessionmaker(
@@ -59,6 +60,8 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
 async def init_db() -> None:
     """Create all tables (development only)."""
+    import_module("app.models.events")
+    import_module("app.models.player")
     from app.models.base import Base  # noqa: F811
 
     async with engine.begin() as conn:
@@ -94,9 +97,33 @@ async def init_db() -> None:
             "last_obtained_at",
             "last_obtained_at DATETIME",
         )
+        await _ensure_sqlite_column(
+            conn,
+            "player_card_stacks",
+            "rarity_score",
+            "rarity_score INTEGER DEFAULT 0 NOT NULL",
+        )
         await conn.execute(
             text(
                 "UPDATE player_card_stacks SET last_obtained_at = first_obtained_at "
                 "WHERE last_obtained_at IS NULL"
+            )
+        )
+        await conn.execute(
+            text(
+                "UPDATE players SET storage_card_capacity = 512, storage_card_bonus = 0 "
+                "WHERE storage_card_bonus = 0 AND storage_card_capacity = 65536"
+            )
+        )
+        await conn.execute(
+            text(
+                "UPDATE players SET hard_drive_capacity = 8192 "
+                "WHERE hard_drive_capacity = 65536 AND hard_drive_used <= 8192"
+            )
+        )
+        await conn.execute(
+            text(
+                "UPDATE player_card_stacks "
+                "SET file_size = CAST(MIN(200, MAX(1, ROUND(4 + quality * 39))) AS INTEGER)"
             )
         )

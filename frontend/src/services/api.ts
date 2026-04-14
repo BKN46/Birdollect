@@ -3,7 +3,7 @@
  * Auth endpoints use HTTP; all game actions route through WebSocket.
  */
 
-import type { CardStack, DexData, Player, ShopData } from '../types'
+import type { CardStack, DexData, Player, RankingsData, ShopData } from '../types'
 import { wsRequest } from './websocket'
 
 const API_BASE = '/api'
@@ -94,6 +94,9 @@ export const api = {
 
   getShop: () =>
     wsRequest<ShopData>('get_shop'),
+
+  getRankings: () =>
+    wsRequest<RankingsData>('get_rankings'),
 
   purchaseItem: (item_id: string) =>
     wsRequest<{ message: string; item_id: string }>('purchase_item', { item_id }),

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { usePlayerStore } from '../stores/playerStore'
 import { api } from '../services/api'
 import { formatStorage } from '../types'
-import type { ShopCategoryData, ShopItemData } from '../types'
+import type { ShopItemData } from '../types'
 import { Camera, Binoculars, TShirt, Coins, Lock, Backpack, ShoppingCart, HardDrive } from '@phosphor-icons/react'
 import './ShopPage.css'
 
@@ -28,10 +28,12 @@ const SLOT_LABELS: Record<string, string> = {
 
 export default function EquipmentPage() {
   const player = usePlayerStore((s) => s.player)
+  const categories = usePlayerStore((s) => s.shopCategories)
+  const shopLoaded = usePlayerStore((s) => s.shopLoaded)
+  const setShopCategories = usePlayerStore((s) => s.setShopCategories)
   const addToast = usePlayerStore((s) => s.addToast)
   const [activeTab, setActiveTab] = useState<TabView>('equipment')
-  const [categories, setCategories] = useState<ShopCategoryData[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(() => !shopLoaded)
   const [buyingItemId, setBuyingItemId] = useState<string | null>(null)
 
   const loadShop = async (showLoading = true) => {
@@ -41,7 +43,7 @@ export default function EquipmentPage() {
 
     try {
       const data = await api.getShop()
-      setCategories(data.categories)
+      setShopCategories(data.categories)
     } catch (error) {
       addToast(error instanceof Error ? error.message : '商店加载失败', 'error')
     } finally {
@@ -52,8 +54,13 @@ export default function EquipmentPage() {
   }
 
   useEffect(() => {
+    if (shopLoaded) {
+      setIsLoading(false)
+      return
+    }
+
     void loadShop()
-  }, [])
+  }, [shopLoaded])
 
   if (!player) return null
 
@@ -70,6 +77,37 @@ export default function EquipmentPage() {
     }
     return itemMap.get(itemId)?.name_cn ?? fallback
   }
+
+  const getEquippedItem = (itemId: string | null) => {
+    if (!itemId) {
+      return undefined
+    }
+    return itemMap.get(itemId)
+  }
+
+  const renderEquipmentArt = (
+    item: ShopItemData | undefined,
+    placeholder: string,
+    imageClassName: string,
+    placeholderClassName: string,
+  ) => {
+    if (item?.image_url) {
+      return <img src={item.image_url} alt={item.name_cn} className={imageClassName} loading="lazy" />
+    }
+
+    return (
+      <div className={placeholderClassName}>
+        <span>{item?.image_status === 'preparing' ? '绘制中' : placeholder}</span>
+      </div>
+    )
+  }
+
+  const equippedCamera = getEquippedItem(player.camera_id)
+  const equippedLens = getEquippedItem(player.lens_id)
+  const equippedClothing = getEquippedItem(player.clothing_id)
+  const equippedBackpack = getEquippedItem(player.backpack_id)
+
+  const backpackCapacityLabel = `背包：${player.backpack_capacity_remaining}/${player.backpack_capacity_total}`
 
   const handlePurchase = async (item: ShopItemData) => {
     try {
@@ -104,7 +142,10 @@ export default function EquipmentPage() {
       )
     }
     if (!item.affordable) {
-      return <span className="locked-text"><Coins weight="bold" size={14} /> 金钱不足</span>
+      return <span className="locked-text"><Coins weight="bold" size={14} /> {item.price}</span>
+    }
+    if (!item.can_purchase) {
+      return <span className="locked-text">当前无需购买</span>
     }
 
     return (
@@ -142,44 +183,74 @@ export default function EquipmentPage() {
       {activeTab === 'equipment' ? (
         <div className="my-equipment">
           <div className="card equip-slot-card">
-            <div className="equip-slot-header">
-              <Camera weight="bold" size={24} />
-              <span className="equip-slot-label">相机</span>
+            <div className="equip-slot-art">
+              {renderEquipmentArt(equippedCamera, '相机', 'equip-slot-image', 'equip-slot-image-placeholder')}
             </div>
-            <div className="equip-slot-value">{getEquippedName(player.camera_id, '入门相机')}</div>
+            <div className="equip-slot-content">
+              <div className="equip-slot-header">
+                <Camera weight="bold" size={24} />
+                <span className="equip-slot-label">相机</span>
+              </div>
+              <div className="equip-slot-value">{getEquippedName(player.camera_id, 'Thony C1')}</div>
+            </div>
           </div>
           <div className="card equip-slot-card">
-            <div className="equip-slot-header">
-              <Binoculars weight="bold" size={24} />
-              <span className="equip-slot-label">镜头</span>
+            <div className="equip-slot-art">
+              {renderEquipmentArt(equippedLens, '镜头', 'equip-slot-image', 'equip-slot-image-placeholder')}
             </div>
-            <div className="equip-slot-value">{getEquippedName(player.lens_id, '套机镜头')}</div>
+            <div className="equip-slot-content">
+              <div className="equip-slot-header">
+                <Binoculars weight="bold" size={24} />
+                <span className="equip-slot-label">镜头</span>
+              </div>
+              <div className="equip-slot-value">{getEquippedName(player.lens_id, 'Thony 18-55mm F3.5-5.6')}</div>
+            </div>
           </div>
           <div className="card equip-slot-card">
-            <div className="equip-slot-header">
-              <TShirt weight="bold" size={24} />
-              <span className="equip-slot-label">服装</span>
+            <div className="equip-slot-art">
+              {renderEquipmentArt(equippedClothing, '服装', 'equip-slot-image', 'equip-slot-image-placeholder')}
             </div>
-            <div className="equip-slot-value">{getEquippedName(player.clothing_id, '便装')}</div>
+            <div className="equip-slot-content">
+              <div className="equip-slot-header">
+                <TShirt weight="bold" size={24} />
+                <span className="equip-slot-label">服装</span>
+              </div>
+              <div className="equip-slot-value">{getEquippedName(player.clothing_id, 'Northpine TrailShell')}</div>
+            </div>
           </div>
           <div className="card equip-slot-card">
-            <div className="equip-slot-header">
-              <Backpack weight="bold" size={24} />
-              <span className="equip-slot-label">背包</span>
+            <div className="equip-slot-art">
+              {renderEquipmentArt(equippedBackpack, '背包', 'equip-slot-image', 'equip-slot-image-placeholder')}
             </div>
-            <div className="equip-slot-value">{getEquippedName(player.backpack_id, '轻便日包')}</div>
+            <div className="equip-slot-content">
+              <div className="equip-slot-header">
+                <Backpack weight="bold" size={24} />
+                <div className="equip-slot-heading">
+                  <span className="equip-slot-label">背包</span>
+                  <span className="equip-slot-capacity">{backpackCapacityLabel}</span>
+                </div>
+              </div>
+              <div className="equip-slot-value">{getEquippedName(player.backpack_id, 'Northpine DayPack 18')}</div>
+            </div>
           </div>
           <div className="card equip-slot-card">
-            <div className="equip-slot-header">
-              <HardDrive weight="bold" size={24} />
-              <span className="equip-slot-label">硬盘硬盘</span>
+            <div className="equip-slot-art">
+              <div className="equip-slot-image-placeholder">
+                <span>硬盘</span>
+              </div>
             </div>
-            <div className="equip-slot-value">{formatStorage(player.hard_drive_capacity)}</div>
+            <div className="equip-slot-content">
+              <div className="equip-slot-header">
+                <HardDrive weight="bold" size={24} />
+                <span className="equip-slot-label">硬盘</span>
+              </div>
+              <div className="equip-slot-value">{formatStorage(player.hard_drive_capacity)}</div>
+            </div>
           </div>
         </div>
       ) : (
         <div className="shop-grid">
-          {isLoading ? (
+          {isLoading && categories.length === 0 ? (
             <div className="card shop-empty">正在整理商店货架…</div>
           ) : (
             categories.map((category) => (
@@ -193,11 +264,15 @@ export default function EquipmentPage() {
                       key={item.id}
                       className={`shop-card ${item.is_equipped || item.is_owned ? 'owned' : ''} ${!item.requirements_met ? 'locked' : ''}`}
                     >
+                      <div className="shop-card-art">
+                        {renderEquipmentArt(item, item.name_cn, 'shop-card-image', 'shop-card-image-placeholder')}
+                      </div>
                       <div className="shop-card-top">
                         <div className="shop-card-name">{item.name_cn}</div>
                         {SLOT_LABELS[item.slot] && <div className="shop-card-slot">{SLOT_LABELS[item.slot]}</div>}
                       </div>
                       <div className="shop-card-desc">{item.description || '暂无额外说明'}</div>
+                      {item.image_status === 'preparing' && <div className="shop-card-art-note">插画生成中</div>}
                       {item.is_owned && !item.is_equipped && <div className="shop-card-owned">已购买，可直接切换</div>}
                       {item.requirements.length > 0 && (
                         <div className="shop-card-req">解锁条件：{item.requirements.join(' / ')}</div>

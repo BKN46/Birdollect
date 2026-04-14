@@ -27,12 +27,32 @@
     "id": "shop_supplies",
     "name": "Supply Shop",
     "name_cn": "补给商店",
-    "items": ["storage_card_64", "storage_card_128", "battery_spare", "food_basic", "food_bento"]
+    "items": [
+      "storage_card_1gb",
+      "storage_card_2gb",
+      "storage_card_4gb",
+      "storage_card_8gb",
+      "storage_card_16gb",
+      "storage_card_32gb",
+      "storage_card_64gb",
+      "storage_card_128gb",
+      "battery_spare",
+      "food_basic",
+      "food_bento"
+    ]
   },
   {
     "id": "shop_hard_drive",
     "name": "Storage Shop",
     "name_cn": "硬盘商店",
-    "items": ["hard_drive_portable_256", "hard_drive_desktop_1tb"]
+    "items": [
+      "hard_drive_16gb",
+      "hard_drive_32gb",
+      "hard_drive_64gb",
+      "hard_drive_128gb",
+      "hard_drive_256gb",
+      "hard_drive_512gb",
+      "hard_drive_1tb"
+    ]
   }
 ]

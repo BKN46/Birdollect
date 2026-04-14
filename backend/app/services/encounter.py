@@ -5,11 +5,11 @@ Implements the per-minute tick settlement logic:
 2. Calculate approach success
 3. Calculate shot success
 4. Determine card rarity and rewards
-5. Consume supplies (if away from home)
+5. Consume supplies on every shooting minute and auto-return when depleted
 """
 
-import math
 import random
+import math
 from dataclasses import dataclass
 
 from app.services.game_data import BirdSpecies, GameData, game_data
@@ -54,6 +54,98 @@ class TickResult:
 def clamp(value: float, min_val: float, max_val: float) -> float:
     """Clamp a value between min and max."""
     return max(min_val, min(max_val, value))
+
+
+def calculate_photo_file_size(quality: float) -> int:
+    """Calculate photo file size based solely on photo quality."""
+    return int(clamp(round(4 + quality * 39), 1, 200))
+
+
+def calculate_card_rarity_score(
+    card_rarity: str,
+    bird_id: str,
+    behavior_id: str,
+    camera_quality: float,
+    data: GameData | None = None,
+) -> int:
+    """Calculate a 0-1000 rarity score for a captured card.
+
+    Inputs are derived from the design doc's card rarity distribution plus
+    the bird's gameplay rarity, conservation status, behavior weight, and
+    the capture camera's quality tier.
+    """
+    if data is None:
+        data = game_data
+
+    rarity = data.card_rarities.get(card_rarity)
+    bird = data.birds.get(bird_id)
+    behavior = data.behaviors.get(behavior_id)
+    if rarity is None or bird is None or behavior is None:
+        return 0
+
+    rarity_probabilities = [item.base_probability for item in data.card_rarities.values()]
+    min_log = min(math.log10(1 / prob) for prob in rarity_probabilities)
+    max_log = max(math.log10(1 / prob) for prob in rarity_probabilities)
+    rarity_log = math.log10(1 / rarity.base_probability)
+    rarity_component = (rarity_log - min_log) / (max_log - min_log) if max_log > min_log else 0.0
+
+    gameplay_component = {
+        "common": 0.0,
+        "uncommon": 0.35,
+        "rare": 0.6,
+        "epic": 0.82,
+        "legendary": 1.0,
+    }.get(bird.gameplay_rarity, 0.0)
+
+    iucn_component = {
+        "LC": 0.0,
+        "NT": 0.25,
+        "VU": 0.55,
+        "EN": 0.8,
+        "CR": 1.0,
+    }.get(bird.iucn_level, 0.0)
+
+    behavior_weights = [item.rarity_weight for item in data.behaviors.values()]
+    min_behavior_weight = min(behavior_weights)
+    max_behavior_weight = max(behavior_weights)
+    behavior_component = (
+        (max_behavior_weight - behavior.rarity_weight) / (max_behavior_weight - min_behavior_weight)
+        if max_behavior_weight > min_behavior_weight
+        else 0.0
+    )
+
+    camera_qualities = [
+        float(item.stats.get("camera_quality", 0.0))
+        for item in data.equipment.values()
+        if item.slot == "camera"
+    ]
+    max_camera_quality = max(camera_qualities, default=1.0)
+    camera_component = clamp(camera_quality / max_camera_quality, 0.0, 1.0)
+
+    weighted_total = (
+        rarity_component * 35
+        + gameplay_component * 20
+        + iucn_component * 15
+        + behavior_component * 15
+        + camera_component * 15
+    )
+    return int(round(weighted_total * 10))
+
+
+def _consume_supplies(
+    battery_current: int,
+    food_current: int,
+    storage_remaining: int,
+    total_storage_used: int,
+) -> tuple[int, int, bool]:
+    """Consume one minute of supplies and determine whether shooting must stop."""
+    battery_consumed = 1
+    food_consumed = 1
+    new_battery = battery_current - battery_consumed
+    new_food = food_current - food_consumed
+    new_storage = storage_remaining - total_storage_used
+    should_return = new_battery <= 0 or new_food <= 0 or new_storage <= 0
+    return battery_consumed, food_consumed, should_return
 
 
 def calculate_encounter_weight(
@@ -262,6 +354,7 @@ def process_tick(
     """Process a single minute tick for a player in shooting state.
 
     This is the core settlement function called every minute.
+    Nearby shooting uses the home bird pool, but still consumes supplies.
     """
     if data is None:
         data = game_data
@@ -289,15 +382,21 @@ def process_tick(
             encounter_pool.append((bird, weight))
 
     if not encounter_pool:
+        battery_consumed, food_consumed, should_return = _consume_supplies(
+            battery_current,
+            food_current,
+            storage_remaining,
+            0,
+        )
         return TickResult(
             encounters=[],
             total_likes=0,
             total_money=0,
             total_storage_used=0,
-            battery_consumed=1 if not is_home_nearby else 0,
-            food_consumed=1 if not is_home_nearby else 0,
+            battery_consumed=battery_consumed,
+            food_consumed=food_consumed,
             skill_xp={"scouting": 1.0},
-            should_return_home=False,
+            should_return_home=should_return,
             summary_text="这片区域似乎很安静，没有发现任何鸟类活动。",
         )
 
@@ -381,12 +480,7 @@ def process_tick(
                 # Money is the card's future sale value and is not granted immediately.
                 money_reward = max(0, int(selected_bird.base_money_value * multiplier * group_bonus))
 
-                # File size in MB based on camera quality (1-200 MB range)
-                camera_quality = equipment_stats.get("camera_quality", 1.0)
-                # Base size 5-30 MB for entry camera, scales with quality
-                base_mb = 5 + camera_quality * 20
-                # Quality variance + rarity bonus
-                file_size = max(1, int(base_mb * (0.8 + quality * 0.4) * random.uniform(0.7, 1.3)))
+                file_size = calculate_photo_file_size(quality)
 
                 total_likes += like_reward
                 total_storage += file_size
@@ -426,20 +520,12 @@ def process_tick(
             if equipment_stats.get("lens_reach", 0) > 0.5:
                 skill_xp["telephoto"] = skill_xp.get("telephoto", 0) + 1.0
 
-    # Supply consumption (only when away from home)
-    battery_consumed = 0
-    food_consumed = 0
-    should_return = False
-
-    if not is_home_nearby:
-        battery_consumed = 1
-        food_consumed = 1
-        new_battery = battery_current - battery_consumed
-        new_food = food_current - food_consumed
-        new_storage = storage_remaining - total_storage
-
-        if new_battery <= 0 or new_food <= 0 or new_storage <= 0:
-            should_return = True
+    battery_consumed, food_consumed, should_return = _consume_supplies(
+        battery_current,
+        food_current,
+        storage_remaining,
+        total_storage,
+    )
 
     # Summary text
     if not encounters:

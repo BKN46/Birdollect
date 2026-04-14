@@ -103,7 +103,7 @@ export default function HomePage() {
               <span className="supply-value">{formatStorage(player.storage_card_capacity - player.storage_card_used)} 剩余</span>
             </div>
             {isHomeNearby && (
-              <p className="home-nearby-hint"><House weight="bold" size={14} /> 在家附近拍摄，不消耗补给</p>
+              <p className="home-nearby-hint"><House weight="bold" size={14} /> 在家附近拍摄，补给耗尽后自动回家</p>
             )}
           </div>
         )}

@@ -1,21 +1,75 @@
 /** Dex page - Bird collection progress */
 
 import { useEffect, useState } from 'react'
+import { usePlayerStore } from '../stores/playerStore'
 import { api } from '../services/api'
 import { BookOpen, Image, MagnifyingGlass, MagnifyingGlassPlus, X } from '@phosphor-icons/react'
 import { IUCN_COLORS, formatPhotoFileSize } from '../types'
-import type { DexCard, DexData, DexEntry } from '../types'
+import type { DexCard, DexEntry } from '../types'
 import './DexPage.css'
 
+const GAMEPLAY_RARITY_LABELS: Record<string, string> = {
+  common: '常见',
+  uncommon: '少见',
+  rare: '稀有',
+  epic: '史诗',
+  legendary: '传奇',
+}
+
+const GAMEPLAY_RARITY_ORDER: Record<string, number> = {
+  common: 0,
+  uncommon: 1,
+  rare: 2,
+  epic: 3,
+  legendary: 4,
+}
+
+type DexSortMode = 'first_seen_desc' | 'first_seen_asc' | 'bird' | 'unlocks' | 'rarity'
+
 export default function DexPage() {
-  const [dex, setDex] = useState<DexData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const dex = usePlayerStore((s) => s.dexData)
+  const dexLoaded = usePlayerStore((s) => s.dexLoaded)
+  const setDexData = usePlayerStore((s) => s.setDexData)
+  const [loading, setLoading] = useState(() => !dexLoaded)
   const [selectedEntry, setSelectedEntry] = useState<DexEntry | null>(null)
   const [selectedCard, setSelectedCard] = useState<DexCard | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [behaviorFilter, setBehaviorFilter] = useState('all')
+  const [rarityFilter, setRarityFilter] = useState('all')
+  const [sortMode, setSortMode] = useState<DexSortMode>('first_seen_desc')
 
   useEffect(() => {
-    api.getDex().then(setDex).finally(() => setLoading(false))
-  }, [])
+    if (dexLoaded) {
+      setLoading(false)
+      return
+    }
+
+    api.getDex().then(setDexData).finally(() => setLoading(false))
+  }, [dexLoaded, setDexData])
+
+  useEffect(() => {
+    if (!dex || !selectedEntry) {
+      return
+    }
+
+    const nextEntry = dex.entries.find((entry) => entry.bird_id === selectedEntry.bird_id) ?? null
+    if (nextEntry === null) {
+      setSelectedEntry(null)
+      setSelectedCard(null)
+      return
+    }
+
+    setSelectedEntry(nextEntry)
+
+    if (!selectedCard) {
+      return
+    }
+
+    const nextCard = nextEntry.behaviors
+      .flatMap((behavior) => behavior.cards)
+      .find((card) => card.id === selectedCard.id) ?? null
+    setSelectedCard(nextCard)
+  }, [dex, selectedEntry?.bird_id, selectedCard?.id])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -32,13 +86,70 @@ export default function DexPage() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [selectedCard])
 
-  if (loading) return <div className="loading">加载中...</div>
+  if (loading && !dex) return <div className="loading">加载中...</div>
   if (!dex) return null
+
+  const normalizedSearch = searchQuery.trim().toLowerCase()
+  const behaviorOptions = Array.from(
+    new Map(
+      dex.entries.flatMap((entry) =>
+        entry.behaviors
+          .filter((behavior) => behavior.discovered)
+          .map((behavior) => [behavior.behavior_id, behavior.name_cn] as const),
+      ),
+    ).entries(),
+  ).sort((left, right) => left[1].localeCompare(right[1], 'zh-Hans-CN'))
+
+  const parseSeenAt = (value: string) => {
+    const parsed = Date.parse(value)
+    return Number.isNaN(parsed) ? 0 : parsed
+  }
+
+  const filteredEntries = [...dex.entries]
+    .filter((entry) => {
+      if (!normalizedSearch) {
+        return true
+      }
+      const haystack = [
+        entry.name_cn,
+        entry.name_en,
+        entry.scientific_name,
+        ...entry.behaviors.filter((behavior) => behavior.discovered).map((behavior) => behavior.name_cn),
+      ]
+        .join(' ')
+        .toLowerCase()
+      return haystack.includes(normalizedSearch)
+    })
+    .filter((entry) =>
+      behaviorFilter === 'all'
+        ? true
+        : entry.behaviors.some((behavior) => behavior.behavior_id === behaviorFilter && behavior.discovered),
+    )
+    .filter((entry) => rarityFilter === 'all' || entry.gameplay_rarity === rarityFilter)
+    .sort((left, right) => {
+      if (sortMode === 'first_seen_asc') {
+        return parseSeenAt(left.first_seen_at) - parseSeenAt(right.first_seen_at)
+      }
+      if (sortMode === 'bird') {
+        return left.name_cn.localeCompare(right.name_cn, 'zh-Hans-CN')
+      }
+      if (sortMode === 'unlocks') {
+        return right.unlocked_card_count - left.unlocked_card_count
+      }
+      if (sortMode === 'rarity') {
+        return (GAMEPLAY_RARITY_ORDER[right.gameplay_rarity] ?? -1) - (GAMEPLAY_RARITY_ORDER[left.gameplay_rarity] ?? -1)
+      }
+      return parseSeenAt(right.first_seen_at) - parseSeenAt(left.first_seen_at)
+    })
+
+  const hasActiveFilters = normalizedSearch.length > 0 || behaviorFilter !== 'all' || rarityFilter !== 'all' || sortMode !== 'first_seen_desc'
 
   const closeEntry = () => {
     setSelectedCard(null)
     setSelectedEntry(null)
   }
+
+  const formatRarityScore = (score: number) => `${Math.round(score)}分`
 
   return (
     <div className="dex-page">
@@ -64,6 +175,71 @@ export default function DexPage() {
         </div>
       </div>
 
+      <div className="card dex-tools">
+        <div className="dex-toolbar">
+          <label className="dex-search-field">
+            <MagnifyingGlass weight="bold" size={16} />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              className="dex-search-input"
+              placeholder="搜索鸟类、学名或已发现动作"
+            />
+          </label>
+
+          <label className="dex-select-field">
+            <span>动作</span>
+            <select value={behaviorFilter} onChange={(event) => setBehaviorFilter(event.target.value)}>
+              <option value="all">全部动作</option>
+              {behaviorOptions.map(([behaviorId, behaviorName]) => (
+                <option key={behaviorId} value={behaviorId}>{behaviorName}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="dex-select-field">
+            <span>稀有度</span>
+            <select value={rarityFilter} onChange={(event) => setRarityFilter(event.target.value)}>
+              <option value="all">全部稀有度</option>
+              {Object.entries(GAMEPLAY_RARITY_LABELS).map(([rarity, label]) => (
+                <option key={rarity} value={rarity}>{label}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="dex-select-field">
+            <span>排序</span>
+            <select value={sortMode} onChange={(event) => setSortMode(event.target.value as DexSortMode)}>
+              <option value="first_seen_desc">发现时间: 新到旧</option>
+              <option value="first_seen_asc">发现时间: 旧到新</option>
+              <option value="bird">按鸟类</option>
+              <option value="unlocks">按解锁数</option>
+              <option value="rarity">按稀有度</option>
+            </select>
+          </label>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setSearchQuery('')
+                setBehaviorFilter('all')
+                setRarityFilter('all')
+                setSortMode('first_seen_desc')
+              }}
+            >
+              清空条件
+            </button>
+          )}
+        </div>
+
+        <div className="dex-toolbar dex-toolbar-secondary">
+          <span className="dex-results">显示 {filteredEntries.length} 种 / 共 {dex.entries.length} 种</span>
+        </div>
+      </div>
+
       {/* Dex entries */}
       {dex.entries.length === 0 ? (
         <div className="card empty-dex">
@@ -71,9 +247,15 @@ export default function DexPage() {
           <p>还没有发现任何鸟类</p>
           <p className="hint">开始拍摄来解锁图鉴吧！</p>
         </div>
+      ) : filteredEntries.length === 0 ? (
+        <div className="card empty-dex">
+          <div className="empty-icon"><MagnifyingGlass weight="bold" size={40} /></div>
+          <p>没有符合当前条件的鸟类</p>
+          <p className="hint">试试清空搜索或切换筛选条件</p>
+        </div>
       ) : (
         <div className="dex-grid">
-          {dex.entries.map((entry) => (
+          {filteredEntries.map((entry) => (
             <button
               key={entry.bird_id}
               type="button"
@@ -175,6 +357,7 @@ export default function DexPage() {
                             <div className="behavior-card-name">{card.display_name}</div>
                             <div className="behavior-card-meta">
                               <span>{card.card_rarity}</span>
+                              <span>{formatRarityScore(card.rarity_score)}</span>
                               <span>{formatPhotoFileSize(card.file_size)}</span>
                               <span>×{card.quantity}</span>
                             </div>
@@ -209,7 +392,7 @@ export default function DexPage() {
                   <div className="dex-lightbox-meta">
                     <h4>{selectedCard.display_name}</h4>
                     <p>
-                      稀有度 {selectedCard.card_rarity} · 文件 {formatPhotoFileSize(selectedCard.file_size)} · 数量 ×{selectedCard.quantity}
+                      稀有度 {selectedCard.card_rarity} · 评分 {formatRarityScore(selectedCard.rarity_score)} · 文件 {formatPhotoFileSize(selectedCard.file_size)} · 数量 ×{selectedCard.quantity}
                     </p>
                     <p>点赞 {selectedCard.like_value} · 硬盘售价 {selectedCard.money_value}</p>
                   </div>

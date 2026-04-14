@@ -14,7 +14,7 @@ Image path convention (no URL stored in DB):
 import base64
 import logging
 from io import BytesIO
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -53,6 +53,11 @@ def _compress_generated_png(image_bytes: bytes) -> bytes:
         output = BytesIO()
         fitted.save(output, format="PNG", optimize=True, compress_level=9)
         return output.getvalue()
+
+
+def compress_generated_png(image_bytes: bytes) -> bytes:
+    """Public wrapper for image downscaling used by multiple art pipelines."""
+    return _compress_generated_png(image_bytes)
 
 
 def get_bird_art_dir(bird_id: str) -> Path:
@@ -239,7 +244,7 @@ async def process_render_jobs(session: AsyncSession) -> int:
     if asset is None:
         job.status = "failed"
         job.error_message = "Asset not found"
-        job.completed_at = datetime.utcnow()
+        job.completed_at = datetime.now(UTC)
         return 1
 
     # Mark as running
@@ -261,11 +266,11 @@ async def process_render_jobs(session: AsyncSession) -> int:
 
         # Update asset status (no URL stored — derived from path convention)
         asset.status = "ready"
-        asset.completed_at = datetime.utcnow()
+        asset.completed_at = datetime.now(UTC)
 
         # Update job
         job.status = "done"
-        job.completed_at = datetime.utcnow()
+        job.completed_at = datetime.now(UTC)
 
         image_url = get_art_static_url(asset.bird_id, asset.behavior_id, asset.template_number)
         logger.info("Art render complete: %s -> %s", asset.asset_key, image_url)
@@ -282,7 +287,7 @@ async def process_render_jobs(session: AsyncSession) -> int:
     except Exception as e:
         job.status = "failed"
         job.error_message = str(e)[:500]
-        job.completed_at = datetime.utcnow()
+        job.completed_at = datetime.now(UTC)
         asset.status = "failed"
 
         logger.error("Art render failed for %s: %s", asset.asset_key, e)
@@ -326,6 +331,11 @@ async def _call_doubao_api(prompt: str, api_key: str) -> bytes:
         raise RuntimeError(f"Unexpected Doubao response structure: {e}") from e
 
     return base64.b64decode(b64_json)
+
+
+async def call_doubao_api(prompt: str, api_key: str) -> bytes:
+    """Public wrapper for the Doubao image-generation call."""
+    return await _call_doubao_api(prompt, api_key)
 
 
 def get_art_url_if_ready(

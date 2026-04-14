@@ -10,6 +10,7 @@ import RegionsPage from './pages/RegionsPage'
 import InventoryPage from './pages/InventoryPage'
 import DexPage from './pages/DexPage'
 import EquipmentPage from './pages/ShopPage'
+import RankingsPage from './pages/RankingsPage'
 import SkillsPage from './pages/SkillsPage'
 
 function App() {
@@ -43,6 +44,7 @@ function App() {
         <Route path="/dex" element={<DexPage />} />
         <Route path="/equipment" element={<EquipmentPage />} />
         <Route path="/skills" element={<SkillsPage />} />
+        <Route path="/rankings" element={<RankingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

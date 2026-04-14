@@ -41,7 +41,7 @@ class Player(Base):
 
     # Currency
     likes: Mapped[int] = mapped_column(Integer, default=0)
-    money: Mapped[int] = mapped_column(Integer, default=500)
+    money: Mapped[int] = mapped_column(Integer, default=0)
 
     # Equipment slots
     camera_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -51,7 +51,7 @@ class Player(Base):
     owned_equipment: Mapped[str] = mapped_column(String(2048), default="")
 
     # Supplies (for expeditions) — storage in MB
-    storage_card_capacity: Mapped[int] = mapped_column(Integer, default=65536)  # 64 GB
+    storage_card_capacity: Mapped[int] = mapped_column(Integer, default=512)  # 512 MB
     storage_card_used: Mapped[int] = mapped_column(Integer, default=0)
     storage_card_bonus: Mapped[int] = mapped_column(Integer, default=0)
     battery_max: Mapped[int] = mapped_column(Integer, default=60)
@@ -62,7 +62,7 @@ class Player(Base):
     food_capacity_bonus: Mapped[int] = mapped_column(Integer, default=0)
 
     # Hard drive (inventory space) — in MB
-    hard_drive_capacity: Mapped[int] = mapped_column(Integer, default=65536)  # 64 GB
+    hard_drive_capacity: Mapped[int] = mapped_column(Integer, default=8192)  # 8 GB
     hard_drive_used: Mapped[int] = mapped_column(Integer, default=0)
 
     # Timestamps
@@ -129,6 +129,7 @@ class PlayerCardStack(Base):
 
     # Values
     quality: Mapped[float] = mapped_column(Float, default=1.0)
+    rarity_score: Mapped[int] = mapped_column(Integer, default=0)
     like_value: Mapped[int] = mapped_column(Integer, default=0)
     money_value: Mapped[int] = mapped_column(Integer, default=0)
     file_size: Mapped[int] = mapped_column(Integer, default=20)  # size in MB

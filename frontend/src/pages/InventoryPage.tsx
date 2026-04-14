@@ -5,7 +5,7 @@ import { usePlayerStore } from '../stores/playerStore'
 import { api } from '../services/api'
 import { IUCN_COLORS, formatPhotoFileSize, formatStorage } from '../types'
 import type { CardStack } from '../types'
-import { Stack, HardDrive, Camera, Image, Heart, Coins, Lock, MagnifyingGlass } from '@phosphor-icons/react'
+import { Stack, HardDrive, Camera, Image, Heart, Coins, Lock, MagnifyingGlass, X } from '@phosphor-icons/react'
 import './InventoryPage.css'
 
 const RARITY_LABELS: Record<string, string> = {
@@ -24,22 +24,35 @@ const RARITY_ORDER: Record<string, number> = {
   collection: 4,
 }
 
-type SortMode = 'captured_desc' | 'captured_asc' | 'bird' | 'behavior' | 'rarity'
+type SortMode = 'captured_desc' | 'captured_asc' | 'bird' | 'behavior' | 'rarity' | 'score'
+
+function formatRarityScore(score: number): string {
+  return `${Math.round(score)}分`
+}
 
 export default function InventoryPage() {
   const player = usePlayerStore((s) => s.player)
   const cardStacks = usePlayerStore((s) => s.cardStacks)
+  const inventoryLoaded = usePlayerStore((s) => s.inventoryLoaded)
   const setCardStacks = usePlayerStore((s) => s.setCardStacks)
   const updatePlayer = usePlayerStore((s) => s.updatePlayer)
+  const invalidateDexCache = usePlayerStore((s) => s.invalidateDexCache)
+  const invalidateShopCache = usePlayerStore((s) => s.invalidateShopCache)
   const addToast = usePlayerStore((s) => s.addToast)
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [isSelling, setIsSelling] = useState(false)
+  const [isLoading, setIsLoading] = useState(() => !inventoryLoaded)
+  const [previewStack, setPreviewStack] = useState<CardStack | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [behaviorFilter, setBehaviorFilter] = useState('all')
   const [rarityFilter, setRarityFilter] = useState('all')
   const [sortMode, setSortMode] = useState<SortMode>('captured_desc')
 
-  const loadInventory = async () => {
+  const loadInventory = async (showLoading = true) => {
+    if (showLoading) {
+      setIsLoading(true)
+    }
+
     try {
       const data = await api.getInventory()
       setCardStacks(data.stacks)
@@ -50,11 +63,28 @@ export default function InventoryPage() {
     } catch (error) {
       addToast(error instanceof Error ? error.message : '硬盘加载失败', 'error')
     }
+    finally {
+      if (showLoading) {
+        setIsLoading(false)
+      }
+    }
   }
 
   useEffect(() => {
+    if (inventoryLoaded) {
+      setIsLoading(false)
+      return
+    }
     void loadInventory()
-  }, [setCardStacks])
+  }, [inventoryLoaded])
+
+  useEffect(() => {
+    if (!previewStack) {
+      return
+    }
+    const nextPreviewStack = cardStacks.find((stack) => stack.id === previewStack.id) ?? null
+    setPreviewStack(nextPreviewStack)
+  }, [cardStacks, previewStack?.id])
 
   if (!player) return null
 
@@ -94,10 +124,20 @@ export default function InventoryPage() {
       if (sortMode === 'rarity') {
         return (RARITY_ORDER[right.card_rarity] ?? -1) - (RARITY_ORDER[left.card_rarity] ?? -1)
       }
+      if (sortMode === 'score') {
+        return right.rarity_score - left.rarity_score
+      }
       return Date.parse(right.last_obtained_at) - Date.parse(left.last_obtained_at)
     })
 
   const hasActiveFilters = normalizedSearch.length > 0 || behaviorFilter !== 'all' || rarityFilter !== 'all' || sortMode !== 'captured_desc'
+
+  const handleCardItemKeyDown = (event: React.KeyboardEvent<HTMLDivElement>, stack: CardStack) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      handleToggleStack(stack)
+    }
+  }
 
   const handleToggleStack = (stack: CardStack) => {
     if (stack.is_locked) {
@@ -127,7 +167,9 @@ export default function InventoryPage() {
         selectedStacks.map((stack) => stack.id),
         selectedStacks.map((stack) => stack.quantity),
       )
-      await loadInventory()
+      await loadInventory(false)
+      invalidateDexCache()
+      invalidateShopCache()
       setSelectedIds([])
       addToast(`已售出 ${result.cards_sold} 张卡片，获得 ${result.total_money} 金`, 'success')
     } catch (error) {
@@ -145,7 +187,7 @@ export default function InventoryPage() {
     <div className="inventory-page">
       <div className="inventory-header-row">
         <div className="inventory-title-row">
-          <h2 className="page-title"><Stack weight="bold" size={20} /> 卡片硬盘</h2>
+          <h2 className="page-title"><Stack weight="bold" size={20} /> 硬盘</h2>
           <div className="inventory-disk-pill">
             {/* <div className="storage-pill"></div> */}
             <div className="inventory-disk-pill-text">
@@ -201,6 +243,7 @@ export default function InventoryPage() {
               <option value="bird">按鸟类</option>
               <option value="behavior">按动作</option>
               <option value="rarity">按稀有度</option>
+              <option value="score">按评分</option>
             </select>
           </label>
 
@@ -238,7 +281,12 @@ export default function InventoryPage() {
         </div>
       </div>
 
-      {cardStacks.length === 0 ? (
+      {isLoading && cardStacks.length === 0 ? (
+        <div className="card empty-inventory">
+          <div className="empty-icon"><HardDrive weight="bold" size={40} /></div>
+          <p>正在读取硬盘内容…</p>
+        </div>
+      ) : cardStacks.length === 0 ? (
         <div className="card empty-inventory">
           <div className="empty-icon"><Camera weight="bold" size={40} /></div>
           <p>开始拍摄后，获得的卡片会显示在这里</p>
@@ -254,24 +302,39 @@ export default function InventoryPage() {
       ) : (
         <div className="card-grid">
           {filteredStacks.map((stack) => (
-            <button
-              type="button"
-              key={stack.id}
-              className={`card-cell ${selectedIds.includes(stack.id) ? 'selected' : ''}`}
-              onClick={() => handleToggleStack(stack)}
-              aria-pressed={selectedIds.includes(stack.id)}
-            >
-              <div className={`card-item rarity-${stack.card_rarity}`}>
-                <div className="card-title-row">
+            <div key={stack.id} className="card-cell">
+              <div
+                className={`card-item rarity-${stack.card_rarity} ${selectedIds.includes(stack.id) ? 'selected' : ''}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => handleToggleStack(stack)}
+                onKeyDown={(event) => handleCardItemKeyDown(event, stack)}
+                aria-pressed={selectedIds.includes(stack.id)}
+              >
+                <div className="card-title-column">
                   <div className="card-name">{stack.display_name}</div>
-                  <span
-                    className="card-iucn-badge"
-                    style={{ backgroundColor: IUCN_COLORS[stack.iucn_level] ?? '#999' }}
-                  >
-                    {stack.iucn_level}
-                  </span>
+                  <div className="card-title-row">
+                    <div className="card-rarity-badge">{RARITY_LABELS[stack.card_rarity] ?? stack.card_rarity}</div>
+                    <span
+                      className="card-iucn-badge"
+                      style={{ backgroundColor: IUCN_COLORS[stack.iucn_level] ?? '#999' }}
+                    >
+                      {stack.iucn_level}
+                    </span>
+                  </div>
                 </div>
-                <div className="card-image-container">
+                <button
+                  type="button"
+                  className="card-image-button"
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    if (stack.image_url) {
+                      setPreviewStack(stack)
+                    }
+                  }}
+                  aria-label={`查看 ${stack.display_name} 大图`}
+                >
+                  <div className="card-image-container">
                   {stack.image_url ? (
                     <img
                       src={stack.image_url}
@@ -285,17 +348,14 @@ export default function InventoryPage() {
                       <span className="placeholder-text">图片准备中</span>
                     </div>
                   )}
-                </div>
+                  </div>
+                </button>
                 <div className="card-info">
                   <div className="card-meta-row">
                     <div className="card-rarity-badge">
-                      {RARITY_LABELS[stack.card_rarity] ?? stack.card_rarity}
+                      {formatRarityScore(stack.rarity_score)}
                     </div>
                     <div className="card-file-size">{formatPhotoFileSize(stack.file_size)}</div>
-                  </div>
-                  <div className="card-subtitle-row">
-                    <span>{stack.bird_name_cn}</span>
-                    <span>{stack.behavior_name_cn}</span>
                   </div>
                   <div className="card-details">
                     <span>×{stack.quantity}</span>
@@ -304,12 +364,40 @@ export default function InventoryPage() {
                       <span><Coins weight="bold" size={12} /> 售价 {stack.money_value}</span>
                     </span>
                   </div>
-                  <div className="card-timestamp">拍摄于 {new Date(stack.last_obtained_at).toLocaleString('zh-CN', { hour12: false })}</div>
                 </div>
                 {stack.is_locked && <div className="card-lock-badge"><Lock weight="bold" size={16} /></div>}
               </div>
-            </button>
+            </div>
           ))}
+        </div>
+      )}
+
+      {previewStack && (
+        <div className="inventory-lightbox" onClick={() => setPreviewStack(null)}>
+          <div className="card inventory-lightbox-content" onClick={(event) => event.stopPropagation()}>
+            <button type="button" className="inventory-lightbox-close" onClick={() => setPreviewStack(null)}>
+              <X weight="bold" size={18} />
+            </button>
+            <div className="inventory-lightbox-image">
+              {previewStack.image_url ? (
+                <img src={previewStack.image_url} alt={previewStack.display_name} />
+              ) : (
+                <div className="card-image-placeholder inventory-lightbox-placeholder">
+                  <span className="placeholder-icon"><Image weight="bold" size={36} /></span>
+                  <span className="placeholder-text">图片准备中</span>
+                </div>
+              )}
+            </div>
+            <div className="inventory-lightbox-meta">
+              <h4>{previewStack.display_name}</h4>
+              <p>
+                稀有度 {RARITY_LABELS[previewStack.card_rarity] ?? previewStack.card_rarity}
+                {' · '}评分 {formatRarityScore(previewStack.rarity_score)}
+                {' · '}文件 {formatPhotoFileSize(previewStack.file_size)}
+              </p>
+              <p>数量 ×{previewStack.quantity} · 点赞 {previewStack.like_value} · 售价 {previewStack.money_value}</p>
+            </div>
+          </div>
         </div>
       )}
     </div>

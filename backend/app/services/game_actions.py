@@ -4,6 +4,7 @@ Each function takes an AsyncSession + parameters and returns a result dict.
 Raises GameActionError on validation failures.
 """
 
+import math
 from typing import Any
 
 from sqlalchemy import select
@@ -12,16 +13,26 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.events import EventType
 from app.models.player import Player, PlayerBirdDexEntry, PlayerCardStack, PlayerState
 from app.services.card_art import ensure_card_art, get_art_url_if_ready
+from app.services.encounter import calculate_card_rarity_score
+from app.services.equipment_art import ensure_equipment_art, get_equipment_art_url_if_ready
 from app.services.event_scheduler import event_scheduler
 from app.services.game_data import game_data
+from app.services.tick_state import get_next_tick_at
 
-DEFAULT_STORAGE_CARD_CAPACITY = 65536
+DEFAULT_STORAGE_CARD_CAPACITY = 512
+LEGACY_DEFAULT_STORAGE_CARD_CAPACITY = 65536
+MAX_STORAGE_CARD_UPGRADE_CAPACITY = 131072
 DEFAULT_BATTERY_MAX = 60
 DEFAULT_FOOD_MAX = 60
+DEFAULT_HARD_DRIVE_CAPACITY = 8192
+LEGACY_DEFAULT_HARD_DRIVE_CAPACITY = 65536
 BASE_HOME_FOOD_REFILL = 60
 TEMPLATES_PER_BEHAVIOR = 3
 STARTER_BACKPACK_ID = "backpack_starter"
 EQUIPMENT_SLOTS = {"camera", "lens", "clothing", "backpack"}
+BACKPACK_STORAGE_UNIT_MB = 4096
+BACKPACK_BATTERY_UNIT = 5
+BACKPACK_FOOD_UNIT = 5
 STARTER_EQUIPMENT_IDS = {
     "cellphone_basic",
     "lens_starter",
@@ -98,6 +109,31 @@ def _get_backpack_bonuses(player: Player) -> tuple[int, int, int]:
     )
 
 
+def _ceil_capacity_units(value: int, step: int) -> int:
+    if value <= 0:
+        return 0
+    return math.ceil(value / step)
+
+
+def _get_permanent_storage_capacity(player: Player) -> int:
+    return DEFAULT_STORAGE_CARD_CAPACITY + player.storage_card_bonus
+
+
+def get_backpack_capacity_summary(player: Player) -> tuple[int, int]:
+    storage_remaining = max(0, player.storage_card_capacity - player.storage_card_used)
+    remaining = (
+        _ceil_capacity_units(storage_remaining, BACKPACK_STORAGE_UNIT_MB)
+        + _ceil_capacity_units(player.battery_current, BACKPACK_BATTERY_UNIT)
+        + _ceil_capacity_units(player.food_current, BACKPACK_FOOD_UNIT)
+    )
+    total = (
+        _ceil_capacity_units(player.storage_card_capacity, BACKPACK_STORAGE_UNIT_MB)
+        + _ceil_capacity_units(player.battery_max, BACKPACK_BATTERY_UNIT)
+        + _ceil_capacity_units(player.food_max, BACKPACK_FOOD_UNIT)
+    )
+    return remaining, total
+
+
 def _recalculate_supply_limits(player: Player) -> None:
     storage_bonus, battery_bonus, food_bonus = _get_backpack_bonuses(player)
     player.storage_card_capacity = (
@@ -137,6 +173,11 @@ def _normalize_player_state(player: Player) -> None:
     player.owned_equipment = _serialize_csv_values(owned_equipment)
 
     backpack_storage_bonus, backpack_battery_bonus, backpack_food_bonus = _get_backpack_bonuses(player)
+    if (
+        player.storage_card_bonus == 0
+        and player.storage_card_capacity == LEGACY_DEFAULT_STORAGE_CARD_CAPACITY + backpack_storage_bonus
+    ):
+        player.storage_card_capacity = DEFAULT_STORAGE_CARD_CAPACITY + backpack_storage_bonus
     if player.storage_card_bonus == 0 and player.storage_card_capacity > 0:
         player.storage_card_bonus = max(
             0,
@@ -153,12 +194,20 @@ def _normalize_player_state(player: Player) -> None:
             player.food_max - DEFAULT_FOOD_MAX - backpack_food_bonus,
         )
 
+    if (
+        player.hard_drive_capacity == LEGACY_DEFAULT_HARD_DRIVE_CAPACITY
+        and player.hard_drive_used <= DEFAULT_HARD_DRIVE_CAPACITY
+    ):
+        player.hard_drive_capacity = DEFAULT_HARD_DRIVE_CAPACITY
+    player.hard_drive_capacity = max(player.hard_drive_capacity, player.hard_drive_used, DEFAULT_HARD_DRIVE_CAPACITY)
+
     _recalculate_supply_limits(player)
 
 
 def build_player_dict(player: Player) -> dict[str, Any]:
     """Build a plain dict from a Player ORM object (matches frontend Player type)."""
     _normalize_player_state(player)
+    backpack_capacity_remaining, backpack_capacity_total = get_backpack_capacity_summary(player)
     skills: dict[str, dict[str, float]] = {}
     for skill in player.skills:
         skills[skill.skill_type] = {
@@ -184,8 +233,12 @@ def build_player_dict(player: Player) -> dict[str, Any]:
         "battery_current": player.battery_current,
         "food_max": player.food_max,
         "food_current": player.food_current,
+        "backpack_capacity_remaining": backpack_capacity_remaining,
+        "backpack_capacity_total": backpack_capacity_total,
         "hard_drive_capacity": player.hard_drive_capacity,
         "hard_drive_used": player.hard_drive_used,
+        "last_tick_at": player.last_tick_at.isoformat(),
+        "next_tick_at": get_next_tick_at().isoformat(),
         "skills": skills,
     }
 
@@ -211,6 +264,69 @@ def _get_skill_level(player: Player, skill_type: str) -> int:
     return 1
 
 
+def _ensure_stack_rarity_score(stack: PlayerCardStack) -> int:
+    if stack.rarity_score > 0:
+        return stack.rarity_score
+
+    stack.rarity_score = calculate_card_rarity_score(
+        stack.card_rarity,
+        stack.bird_id,
+        stack.behavior_id,
+        1.0,
+    )
+    return stack.rarity_score
+
+
+def _get_player_discovered_species_ids(player: Player) -> set[str]:
+    discovered = {entry.bird_id for entry in player.dex_entries}
+    discovered.update(stack.bird_id for stack in player.card_stacks)
+    return discovered
+
+
+def _get_collection_ratio(player: Player, total_species: int) -> float:
+    if total_species <= 0:
+        return 0.0
+    return round(len(_get_player_discovered_species_ids(player)) / total_species * 100, 1)
+
+
+def _get_best_card_summary(player: Player) -> dict[str, Any] | None:
+    best_stack: PlayerCardStack | None = None
+    best_score = -1
+    for stack in player.card_stacks:
+        score = _ensure_stack_rarity_score(stack)
+        if score > best_score:
+            best_stack = stack
+            best_score = score
+            continue
+        if best_stack is not None and score == best_score and stack.last_obtained_at > best_stack.last_obtained_at:
+            best_stack = stack
+
+    if best_stack is None:
+        return None
+
+    return {
+        "display_name": best_stack.display_name,
+        "card_rarity": best_stack.card_rarity,
+        "rarity_score": best_score,
+    }
+
+
+def _calculate_leaderboard_score(
+    skill_total_level: int,
+    likes: int,
+    money: int,
+    collection_ratio: float,
+    best_card_score: int,
+) -> int:
+    return int(round(
+        skill_total_level * 12
+        + collection_ratio * 25
+        + best_card_score * 2
+        + math.log10(likes + 1) * 120
+        + math.log10(money + 1) * 90
+    ))
+
+
 def _build_shop_item_dict(player: Player, item_id: str) -> dict[str, Any] | None:
     """Build a frontend-facing shop item payload from static equipment data."""
     item = game_data.equipment.get(item_id)
@@ -228,7 +344,6 @@ def _build_shop_item_dict(player: Player, item_id: str) -> dict[str, Any] | None
 
     money_requirement = item.unlock_requirements.get("money")
     if isinstance(money_requirement, int) and player.money < money_requirement:
-        requirements_met = False
         can_purchase = False
 
     skill_requirement_map = {
@@ -248,6 +363,7 @@ def _build_shop_item_dict(player: Player, item_id: str) -> dict[str, Any] | None
             skill_label = skill_name.name_cn if skill_name is not None else skill_type
             requirements.append(f"{skill_label} Lv.{raw_level}")
 
+    current_storage_capacity = _get_permanent_storage_capacity(player)
     stat_descriptions: list[str] = []
     if "camera_quality" in item.stats:
         stat_descriptions.append(f"画质 {item.stats['camera_quality']:.1f}")
@@ -255,6 +371,11 @@ def _build_shop_item_dict(player: Player, item_id: str) -> dict[str, Any] | None
         stat_descriptions.append(f"远距 {item.stats['lens_reach']:.1f}")
     if "clothing_stealth" in item.stats:
         stat_descriptions.append(f"隐匿 +{item.stats['clothing_stealth']:.1f}")
+    if "storage_capacity" in item.stats:
+        target_capacity = min(int(item.stats["storage_capacity"]), MAX_STORAGE_CARD_UPGRADE_CAPACITY)
+        stat_descriptions.append(f"扩容至 {_format_mb_label(target_capacity)} 存储卡容量")
+        if current_storage_capacity >= target_capacity:
+            can_purchase = False
     if "storage_bonus" in item.stats:
         label = "携带存储上限" if item.slot == "backpack" else "存储卡容量"
         stat_descriptions.append(f"+{_format_mb_label(int(item.stats['storage_bonus']))} {label}")
@@ -268,8 +389,13 @@ def _build_shop_item_dict(player: Player, item_id: str) -> dict[str, Any] | None
             stat_descriptions.append(f"补充 {int(item.stats['food_bonus'])} 食物")
         else:
             stat_descriptions.append(f"+{int(item.stats['food_bonus'])} 食物上限")
+    if "hard_drive_capacity" in item.stats:
+        target_capacity = int(item.stats["hard_drive_capacity"])
+        stat_descriptions.append(f"扩容至 {_format_mb_label(target_capacity)} 硬盘空间")
+        if player.hard_drive_capacity >= target_capacity:
+            can_purchase = False
     if "hard_drive_bonus" in item.stats:
-        stat_descriptions.append(f"+{_format_mb_label(int(item.stats['hard_drive_bonus']))} 硬盘硬盘空间")
+        stat_descriptions.append(f"+{_format_mb_label(int(item.stats['hard_drive_bonus']))} 硬盘空间")
 
     equipped = _get_equipped_item_id(player, item.slot) == item.id if item.slot in EQUIPMENT_SLOTS else False
     if equipped:
@@ -353,7 +479,7 @@ async def do_shoot_nearby(
     player.current_state = PlayerState.SHOOTING
     player.current_location_id = f"{player.home_region}_home"
 
-    return {"message": "开始在家附近拍摄，不消耗补给。"}
+    return {"message": "开始在家附近拍摄。"}
 
 
 async def do_return_home(
@@ -435,10 +561,15 @@ async def do_get_shop(
 
     categories: list[dict[str, Any]] = []
     for category in game_data.shop_categories.values():
-        items = []
+        items: list[dict[str, Any]] = []
         for item_id in category.items:
             item_dict = _build_shop_item_dict(player, item_id)
             if item_dict is not None:
+                image_url = get_equipment_art_url_if_ready(item_id)
+                if image_url is None:
+                    await ensure_equipment_art(session, item_id)
+                item_dict["image_url"] = image_url
+                item_dict["image_status"] = "ready" if image_url else "preparing"
                 items.append(item_dict)
         categories.append({
             "id": category.id,
@@ -489,6 +620,11 @@ async def do_purchase_item(
         }
 
     elif item.slot == "supply":
+        if "storage_capacity" in item.stats:
+            target_capacity = min(int(item.stats["storage_capacity"]), MAX_STORAGE_CARD_UPGRADE_CAPACITY)
+            if target_capacity > _get_permanent_storage_capacity(player):
+                player.storage_card_bonus = target_capacity - DEFAULT_STORAGE_CARD_CAPACITY
+                _recalculate_supply_limits(player)
         if "storage_bonus" in item.stats:
             player.storage_card_bonus += int(item.stats["storage_bonus"])
             _recalculate_supply_limits(player)
@@ -503,8 +639,8 @@ async def do_purchase_item(
                 player.food_current + int(item.stats["food_bonus"]),
             )
     elif item.slot == "hard_drive":
-        bonus = int(item.stats.get("hard_drive_bonus", 0))
-        player.hard_drive_capacity += bonus
+        target_capacity = int(item.stats.get("hard_drive_capacity", 0))
+        player.hard_drive_capacity = max(player.hard_drive_capacity, target_capacity)
     else:
         raise GameActionError("Unsupported item type")
 
@@ -561,6 +697,7 @@ async def do_get_dex(
             "display_name": stack.display_name,
             "image_url": image_url,
             "image_status": "ready" if image_url else "preparing",
+            "rarity_score": _ensure_stack_rarity_score(stack),
             "file_size": stack.file_size,
             "quantity": stack.quantity,
             "like_value": stack.like_value,
@@ -583,7 +720,7 @@ async def do_get_dex(
 
     total_species = len(game_data.birds)
     discovered = len(existing_entries)
-    entries = []
+    entries: list[dict[str, Any]] = []
     for bird_id, entry in existing_entries.items():
         bird = game_data.birds.get(bird_id)
         if bird is None:
@@ -593,14 +730,16 @@ async def do_get_dex(
         discovered_templates = sorted(_split_csv_values(entry.discovered_templates)) or sorted(discovered_from_stacks.get(bird_id, {}).get("templates", set()))
         discovered_rarities = sorted(_split_csv_values(entry.discovered_rarities)) or sorted(discovered_from_stacks.get(bird_id, {}).get("rarities", set()))
 
-        behaviors = []
+        behaviors: list[dict[str, Any]] = []
         owned_card_count = 0
         for behavior_id in bird.behaviors:
             behavior = game_data.behaviors.get(behavior_id)
             if behavior is None:
                 continue
 
-            cards = cards_by_bird_behavior.get((entry.bird_id, behavior_id), [])
+            cards: list[dict[str, Any]] = list(
+                cards_by_bird_behavior.get((entry.bird_id, behavior_id), [])
+            )
             cards.sort(key=lambda card: (card["template_number"], card["card_rarity"], card["id"]))
             owned_quantity = sum(int(card["quantity"]) for card in cards)
             unlocked_templates = sum(
@@ -640,7 +779,7 @@ async def do_get_dex(
             "first_seen_at": entry.first_seen_at.isoformat() if entry.first_seen_at else first_seen_from_stacks.get(bird_id, ""),
         })
 
-    entries.sort(key=lambda item: item["first_seen_at"])
+    entries.sort(key=_dex_entry_sort_key)
 
     return {
         "total_species": total_species,
@@ -712,7 +851,7 @@ async def do_get_inventory(
     """Get player card inventory with art URLs."""
     player = await _get_player(player_id, session)
 
-    stacks = []
+    stacks: list[dict[str, Any]] = []
     checked_assets: set[str] = set()
     for stack in player.card_stacks:
         asset_key = f"{stack.bird_id}-{stack.behavior_id}-{stack.template_number}"
@@ -742,6 +881,7 @@ async def do_get_inventory(
             "iucn_level": bird.iucn_level if bird else "LC",
             "region_id": stack.region_id,
             "quality": stack.quality,
+            "rarity_score": _ensure_stack_rarity_score(stack),
             "like_value": stack.like_value,
             "money_value": stack.money_value,
             "file_size": stack.file_size,
@@ -760,9 +900,74 @@ async def do_get_inventory(
     }
 
 
+async def do_get_rankings(
+    session: AsyncSession, player_id: int
+) -> dict[str, Any]:
+    """Get the global player leaderboard."""
+    result = await session.execute(select(Player).order_by(Player.id))
+    players = result.scalars().all()
+    total_species = len(game_data.birds)
+
+    entries: list[dict[str, Any]] = []
+    for player in players:
+        _normalize_player_state(player)
+        skill_total_level = sum(skill.level for skill in player.skills)
+        collection_ratio = _get_collection_ratio(player, total_species)
+        best_card = _get_best_card_summary(player)
+        best_card_score = int(best_card["rarity_score"]) if best_card is not None else 0
+        leaderboard_score = _calculate_leaderboard_score(
+            skill_total_level,
+            player.likes,
+            player.money,
+            collection_ratio,
+            best_card_score,
+        )
+
+        entries.append({
+            "player_id": player.id,
+            "username": player.username,
+            "skill_total_level": skill_total_level,
+            "likes": player.likes,
+            "wealth": player.money,
+            "collection_ratio": collection_ratio,
+            "best_card": best_card,
+            "leaderboard_score": leaderboard_score,
+        })
+
+    entries.sort(
+        key=lambda entry: (
+            int(entry["leaderboard_score"]),
+            float(entry["collection_ratio"]),
+            int(entry["skill_total_level"]),
+            int(entry["likes"]),
+            int(entry["wealth"]),
+            int(entry["best_card"]["rarity_score"]) if entry["best_card"] is not None else 0,
+        ),
+        reverse=True,
+    )
+
+    player_rank = 0
+    for index, entry in enumerate(entries, start=1):
+        entry["rank"] = index
+        entry["is_self"] = entry["player_id"] == player_id
+        if entry["player_id"] == player_id:
+            player_rank = index
+
+    return {
+        "player_rank": player_rank,
+        "total_players": len(entries),
+        "entries": entries,
+    }
+
+
 async def do_sync(
     session: AsyncSession, player_id: int
 ) -> dict[str, Any]:
     """Return full player state for session restore / sync."""
     player = await _get_player(player_id, session)
     return build_player_dict(player)
+
+
+def _dex_entry_sort_key(item: dict[str, Any]) -> str:
+    value = item.get("first_seen_at")
+    return value if isinstance(value, str) else ""

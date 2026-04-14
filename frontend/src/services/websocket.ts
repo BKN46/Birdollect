@@ -5,7 +5,9 @@
  */
 
 import { usePlayerStore } from '../stores/playerStore'
-import type { ArtReadyData, Player, TickResultData, WsMessage } from '../types'
+import type { ArtReadyData, EquipmentArtReadyData, Player, TickResultData, WsMessage } from '../types'
+
+export const EQUIPMENT_ART_READY_EVENT = 'birdollect:equipment-art-ready'
 
 let ws: WebSocket | null = null
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null
@@ -88,7 +90,6 @@ export function connectWebSocket(playerId: number): void {
   ws = new WebSocket(url)
 
   ws.onopen = () => {
-    console.log('[WS] Connected')
     reconnectDelay = 1000 // reset backoff
     _openResolve?.()
     _openResolve = null
@@ -98,8 +99,7 @@ export function connectWebSocket(playerId: number): void {
     startHeartbeat()
 
     // Auto-sync to get fresh player state
-    wsRequest<Player>('sync').catch((err) => {
-      console.error('[WS] Sync failed:', err)
+    wsRequest<Player>('sync').catch(() => {
       localStorage.removeItem('birdollect_session')
       usePlayerStore.getState().setPlayer(null)
       disconnectWebSocket()
@@ -110,13 +110,12 @@ export function connectWebSocket(playerId: number): void {
     try {
       const msg = JSON.parse(event.data as string) as WsMessage
       handleMessage(msg)
-    } catch (e) {
-      console.error('[WS] Parse error:', e)
+    } catch {
+      // Ignore malformed messages.
     }
   }
 
   ws.onclose = () => {
-    console.log('[WS] Disconnected')
     usePlayerStore.getState().setConnected(false)
     stopHeartbeat()
 
@@ -132,7 +131,6 @@ export function connectWebSocket(playerId: number): void {
 
     // Exponential-backoff reconnect
     if (storedPlayerId !== null) {
-      console.log(`[WS] Reconnecting in ${reconnectDelay / 1000}s…`)
       reconnectTimer = setTimeout(() => {
         if (storedPlayerId !== null) connectWebSocket(storedPlayerId)
       }, reconnectDelay)
@@ -141,7 +139,7 @@ export function connectWebSocket(playerId: number): void {
   }
 
   ws.onerror = (error) => {
-    console.error('[WS] Error:', error)
+    void error
   }
 }
 
@@ -233,12 +231,21 @@ function handleMessage(msg: WsMessage): void {
         likes: (store.player?.likes ?? 0) + data.total_likes,
         battery_current: data.battery,
         food_current: data.food,
+        storage_card_used: data.storage_card_used,
+        backpack_capacity_remaining: data.backpack_capacity_remaining,
+        backpack_capacity_total: data.backpack_capacity_total,
+        last_tick_at: data.occurred_at,
+        next_tick_at: data.next_tick_at,
       })
       break
     }
 
     case 'travel_arrived': {
-      store.updatePlayer({ current_state: 'shooting' })
+      const data = (msg.data ?? {}) as { next_tick_at?: string }
+      store.updatePlayer({
+        current_state: 'shooting',
+        ...(data.next_tick_at ? { next_tick_at: data.next_tick_at } : {}),
+      })
       store.addToast('已到达目的地，开始拍摄！', 'success')
       break
     }
@@ -248,6 +255,9 @@ function handleMessage(msg: WsMessage): void {
         battery?: number
         food?: number
         storage_card_used?: number
+        backpack_capacity_remaining?: number
+        backpack_capacity_total?: number
+        next_tick_at?: string
       }
       store.updatePlayer({
         current_state: 'home',
@@ -255,6 +265,9 @@ function handleMessage(msg: WsMessage): void {
         battery_current: data.battery ?? store.player?.battery_max ?? 60,
         food_current: data.food ?? store.player?.food_current ?? 60,
         storage_card_used: data.storage_card_used ?? 0,
+        backpack_capacity_remaining: data.backpack_capacity_remaining ?? store.player?.backpack_capacity_remaining ?? 0,
+        backpack_capacity_total: data.backpack_capacity_total ?? store.player?.backpack_capacity_total ?? 0,
+        next_tick_at: data.next_tick_at ?? store.player?.next_tick_at ?? '',
       })
       store.addToast('已返回家中', 'info')
       break
@@ -269,7 +282,13 @@ function handleMessage(msg: WsMessage): void {
       break
     }
 
+    case 'equipment_art_ready': {
+      const artData = msg.data as EquipmentArtReadyData
+      store.updateEquipmentArt(artData.equipment_id, artData.image_url)
+      break
+    }
+
     default:
-      console.log('[WS] Unknown message type:', msg.type)
+      break
   }
 }

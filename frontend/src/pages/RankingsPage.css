@@ -1,0 +1,157 @@
+.rankings-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.rankings-empty {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.rankings-overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  background: linear-gradient(135deg, #fff7df 0%, #f0e3bf 100%);
+}
+
+.rankings-overview-label {
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+}
+
+.rankings-overview-rank {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  color: var(--color-moss-dark);
+}
+
+.rankings-overview-meta {
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.rankings-podium,
+.rankings-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.podium-card,
+.ranking-row {
+  border: 1px solid var(--color-cream-dark);
+}
+
+.podium-card.is-self,
+.ranking-row.is-self {
+  border-color: var(--color-moss);
+  box-shadow: 0 10px 18px rgba(122, 158, 126, 0.14);
+}
+
+.podium-rank-1 {
+  background: linear-gradient(135deg, rgba(246, 231, 173, 0.46), rgba(255, 253, 245, 0.96));
+}
+
+.podium-rank-2 {
+  background: linear-gradient(135deg, rgba(224, 226, 229, 0.42), rgba(255, 253, 245, 0.96));
+}
+
+.podium-rank-3 {
+  background: linear-gradient(135deg, rgba(214, 177, 139, 0.34), rgba(255, 253, 245, 0.96));
+}
+
+.podium-rank-label,
+.ranking-rank {
+  font-family: var(--font-display);
+  color: var(--color-moss-dark);
+}
+
+.podium-rank-label {
+  font-size: 1rem;
+  margin-bottom: var(--space-xs);
+}
+
+.podium-title-row,
+.ranking-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.ranking-self-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(122, 158, 126, 0.14);
+  color: var(--color-moss-dark);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.podium-score,
+.ranking-total-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-brown-dark);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.podium-stats-grid,
+.ranking-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs) var(--space-sm);
+  margin-top: var(--space-sm);
+  font-size: 0.82rem;
+  color: var(--color-text);
+}
+
+.podium-stats-grid span,
+.ranking-stats-grid span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ranking-row {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: flex-start;
+}
+
+.ranking-rank {
+  min-width: 48px;
+  font-size: 1rem;
+}
+
+.ranking-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.ranking-best-card {
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+}
+
+@media (max-width: 480px) {
+  .rankings-overview {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .podium-stats-grid,
+  .ranking-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

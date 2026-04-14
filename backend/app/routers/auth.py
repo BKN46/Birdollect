@@ -1,6 +1,6 @@
 """Authentication and player registration routes."""
 
-from datetime import datetime
+from datetime import UTC, datetime
 import hashlib
 
 import bcrypt
@@ -54,8 +54,12 @@ class PlayerResponse(BaseModel):
     battery_current: int
     food_max: int
     food_current: int
+    backpack_capacity_remaining: int
+    backpack_capacity_total: int
     hard_drive_capacity: int
     hard_drive_used: int
+    last_tick_at: str
+    next_tick_at: str
     skills: dict[str, dict[str, float]]
 
 
@@ -188,7 +192,7 @@ async def login(
         player.password_hash = upgraded_hash
 
     # Update last tick time on login
-    player.last_tick_at = datetime.utcnow()
+    player.last_tick_at = datetime.now(UTC)
 
     return AuthResponse(
         message="Login successful",

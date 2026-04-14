@@ -26,6 +26,7 @@ from app.services.game_actions import (
     build_player_dict,
     do_get_dex,
     do_get_inventory,
+    do_get_rankings,
     do_get_regions,
     do_get_shop,
     do_get_status,
@@ -75,6 +76,8 @@ async def _dispatch_action(
             result = await do_get_inventory(session, player_id)
         elif action == "get_shop":
             result = await do_get_shop(session, player_id)
+        elif action == "get_rankings":
+            result = await do_get_rankings(session, player_id)
         elif action == "sell_cards":
             result = await do_sell_cards(
                 session,
@@ -124,7 +127,7 @@ async def websocket_endpoint(
 
     Client action types:
         - travel, shoot_nearby, return_home, get_status, get_regions,
-            get_dex, sell_cards, get_inventory, get_shop, purchase_item, sync
+            get_dex, get_rankings, sell_cards, get_inventory, get_shop, purchase_item, sync
     """
     await ws_manager.connect(player_id, websocket)
     logger.info("WS connected: player %d", player_id)
@@ -179,7 +182,6 @@ async def websocket_endpoint(
                 if player_dict is not None:
                     response["player"] = player_dict
                 await _send(response)
-                logger.debug("WS action OK: player=%d action=%s", player_id, action)
 
             except GameActionError as e:
                 await _send({
@@ -188,7 +190,6 @@ async def websocket_endpoint(
                     "req_id": req_id,
                     "error": e.message,
                 })
-                logger.debug("WS action error: player=%d action=%s err=%s", player_id, action, e.message)
 
             except Exception:
                 logger.exception("WS action exception: player=%d action=%s", player_id, action)

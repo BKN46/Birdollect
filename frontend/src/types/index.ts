@@ -24,8 +24,12 @@ export interface Player {
   battery_current: number
   food_max: number
   food_current: number
+  backpack_capacity_remaining: number
+  backpack_capacity_total: number
   hard_drive_capacity: number
   hard_drive_used: number
+  last_tick_at: string
+  next_tick_at: string
   skills: Record<string, PlayerSkillData>
 }
 
@@ -46,16 +50,20 @@ export interface TickResultData {
   encounters: EncounterData[]
   summary: string
   occurred_at: string
+  next_tick_at: string
   total_likes: number
   total_money: number
   battery: number
   food: number
+  storage_card_used: number
   storage_remaining: number
+  backpack_capacity_remaining: number
+  backpack_capacity_total: number
   should_return: boolean
 }
 
 export interface WsMessage {
-  type: 'tick_result' | 'travel_arrived' | 'returned_home' | 'art_ready' | 'pong' | 'action_result' | 'action_error'
+  type: 'tick_result' | 'travel_arrived' | 'returned_home' | 'art_ready' | 'equipment_art_ready' | 'pong' | 'action_result' | 'action_error'
   data?: unknown
   action?: string
   req_id?: string
@@ -81,6 +89,7 @@ export interface CardStack {
   iucn_level: string
   region_id: string
   quality: number
+  rarity_score: number
   like_value: number
   money_value: number
   file_size: number
@@ -97,6 +106,11 @@ export interface ArtReadyData {
   image_url: string
 }
 
+export interface EquipmentArtReadyData {
+  equipment_id: string
+  image_url: string
+}
+
 export interface DexCard {
   id: number
   template_number: number
@@ -104,10 +118,36 @@ export interface DexCard {
   display_name: string
   image_url: string | null
   image_status: 'preparing' | 'ready'
+  rarity_score: number
   file_size: number
   quantity: number
   like_value: number
   money_value: number
+}
+
+export interface RankingBestCard {
+  display_name: string
+  card_rarity: string
+  rarity_score: number
+}
+
+export interface RankingEntry {
+  rank: number
+  player_id: number
+  username: string
+  skill_total_level: number
+  likes: number
+  wealth: number
+  collection_ratio: number
+  best_card: RankingBestCard | null
+  leaderboard_score: number
+  is_self: boolean
+}
+
+export interface RankingsData {
+  player_rank: number
+  total_players: number
+  entries: RankingEntry[]
 }
 
 export interface DexBehavior {
@@ -160,6 +200,8 @@ export interface ShopItemData {
   affordable: boolean
   requirements_met: boolean
   can_purchase: boolean
+  image_url: string | null
+  image_status: 'preparing' | 'ready'
 }
 
 export interface ShopCategoryData {

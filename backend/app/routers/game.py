@@ -14,6 +14,7 @@ from app.services.game_actions import (
     GameActionError,
     do_get_dex,
     do_get_inventory,
+    do_get_rankings,
     do_get_regions,
     do_get_status,
     do_return_home,
@@ -156,6 +157,18 @@ async def get_inventory(
     """Get player's card inventory with art URLs."""
     try:
         return await do_get_inventory(db, player_id)
+    except GameActionError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message) from e
+
+
+@router.get("/rankings")
+async def get_rankings(
+    player_id: int = 1,  # TODO: Replace with auth dependency
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, object]:
+    """Get the global player leaderboard."""
+    try:
+        return await do_get_rankings(db, player_id)
     except GameActionError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message) from e
 

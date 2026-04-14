@@ -72,3 +72,36 @@ class CardArtRenderJob(Base):
         DateTime, server_default=func.now(), nullable=False
     )
     completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class EquipmentArtAsset(Base):
+    """Tracks AI-generated equipment art assets."""
+
+    __tablename__ = "equipment_art_assets"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    equipment_id: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    asset_key: Mapped[str] = mapped_column(String(128), unique=True, nullable=False, index=True)
+    status: Mapped[str] = mapped_column(String(20), default="preparing")
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class EquipmentArtRenderJob(Base):
+    """Async AI image render job tracking for equipment images."""
+
+    __tablename__ = "equipment_art_render_jobs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    asset_id: Mapped[int] = mapped_column(ForeignKey("equipment_art_assets.id"), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="queued")
+    prompt: Mapped[str] = mapped_column(Text, default="")
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False
+    )
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
