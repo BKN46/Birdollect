@@ -6,7 +6,7 @@
     "slot": "camera",
     "tier": 1,
     "price": 0,
-    "stats": {"camera_quality": 0.5, "battery_drain": 1.0},
+    "stats": {"camera_quality": 0.5, "battery_drain": 1.0, "weight": 0.2},
     "unlock_requirements": {}
   },
   {
@@ -15,9 +15,19 @@
     "name_cn": "Thony C1 Pro",
     "slot": "camera",
     "tier": 1,
-    "price": 0,
-    "stats": {"camera_quality": 0.75, "battery_drain": 1.2},
+    "price": 500,
+    "stats": {"camera_quality": 0.75, "battery_drain": 1.2, "weight": 0.22},
     "unlock_requirements": {"money": 500}
+  },
+  {
+    "id": "camera_jifu_birdie_mini",
+    "name": "Jifu Birdie Mini",
+    "name_cn": "Jifu Birdie Mini",
+    "slot": "camera",
+    "tier": 1,
+    "price": 750,
+    "stats": {"camera_quality": 0.9, "agility_bonus": 0.12, "battery_drain": 1.0, "weight": 0.45},
+    "unlock_requirements": {"money": 750}
   },
   {
     "id": "camera_starter",
@@ -25,9 +35,29 @@
     "name_cn": "Thony T6000",
     "slot": "camera",
     "tier": 1,
-    "price": 0,
-    "stats": {"camera_quality": 1.0, "battery_drain": 1.0},
+    "price": 1000,
+    "stats": {"camera_quality": 1.0, "battery_drain": 1.0, "weight": 0.65},
     "unlock_requirements": {"money": 1000}
+  },
+  {
+    "id": "camera_mikon_m200",
+    "name": "Mikon M200",
+    "name_cn": "Mikon M200",
+    "slot": "camera",
+    "tier": 1,
+    "price": 1300,
+    "stats": {"camera_quality": 1.2, "agility_bonus": 0.08, "battery_drain": 1.1, "weight": 0.62},
+    "unlock_requirements": {"money": 1300}
+  },
+  {
+    "id": "camera_kanon_k30",
+    "name": "Kanon K30",
+    "name_cn": "Kanon K30",
+    "slot": "camera",
+    "tier": 2,
+    "price": 1800,
+    "stats": {"camera_quality": 1.6, "agility_bonus": 0.1, "battery_drain": 1.2, "weight": 0.72},
+    "unlock_requirements": {"money": 1800}
   },
   {
     "id": "camera_mid",
@@ -36,8 +66,48 @@
     "slot": "camera",
     "tier": 2,
     "price": 2000,
-    "stats": {"camera_quality": 2.0, "battery_drain": 1.5},
+    "stats": {"camera_quality": 2.0, "battery_drain": 1.5, "weight": 0.76},
     "unlock_requirements": {"money": 2000}
+  },
+  {
+    "id": "camera_thony_t6900",
+    "name": "Thony T6900",
+    "name_cn": "Thony T6900",
+    "slot": "camera",
+    "tier": 2,
+    "price": 2600,
+    "stats": {"camera_quality": 2.2, "battery_drain": 1.6, "weight": 0.79},
+    "unlock_requirements": {"money": 2600}
+  },
+  {
+    "id": "camera_jifu_vista_s5",
+    "name": "Jifu Vista S5",
+    "name_cn": "Jifu Vista S5",
+    "slot": "camera",
+    "tier": 2,
+    "price": 3400,
+    "stats": {"camera_quality": 2.1, "agility_bonus": 0.2, "battery_drain": 1.3, "weight": 0.68},
+    "unlock_requirements": {"money": 3400, "snap_level": 6}
+  },
+  {
+    "id": "camera_mikon_z400",
+    "name": "Mikon Z400",
+    "name_cn": "Mikon Z400",
+    "slot": "camera",
+    "tier": 3,
+    "price": 4800,
+    "stats": {"camera_quality": 2.8, "agility_bonus": 0.14, "battery_drain": 1.5, "weight": 0.81},
+    "unlock_requirements": {"money": 4800, "aesthetics_level": 8}
+  },
+  {
+    "id": "camera_kanon_k80",
+    "name": "Kanon K80",
+    "name_cn": "Kanon K80",
+    "slot": "camera",
+    "tier": 3,
+    "price": 6500,
+    "stats": {"camera_quality": 3.2, "agility_bonus": 0.1, "battery_drain": 1.7, "weight": 0.84},
+    "unlock_requirements": {"money": 6500, "aesthetics_level": 10}
   },
   {
     "id": "camera_pro",
@@ -46,8 +116,38 @@
     "slot": "camera",
     "tier": 3,
     "price": 8000,
-    "stats": {"camera_quality": 3.5, "battery_drain": 2.0},
+    "stats": {"camera_quality": 3.5, "battery_drain": 2.0, "weight": 0.95},
     "unlock_requirements": {"money": 8000, "aesthetics_level": 15}
+  },
+  {
+    "id": "camera_thony_t9x",
+    "name": "Thony T9X",
+    "name_cn": "Thony T9X",
+    "slot": "camera",
+    "tier": 4,
+    "price": 9500,
+    "stats": {"camera_quality": 3.9, "agility_bonus": 0.16, "battery_drain": 2.2, "weight": 0.91},
+    "unlock_requirements": {"money": 9500, "aesthetics_level": 16}
+  },
+  {
+    "id": "camera_mikon_r7_wild",
+    "name": "Mikon R7 Wild",
+    "name_cn": "Mikon R7 Wild",
+    "slot": "camera",
+    "tier": 4,
+    "price": 14500,
+    "stats": {"camera_quality": 4.3, "agility_bonus": 0.24, "battery_drain": 2.3, "weight": 0.88},
+    "unlock_requirements": {"money": 14500, "snap_level": 20}
+  },
+  {
+    "id": "camera_basselhald_h90",
+    "name": "Basselhald H90",
+    "name_cn": "Basselhald H90",
+    "slot": "camera",
+    "tier": 5,
+    "price": 22000,
+    "stats": {"camera_quality": 5.0, "agility_bonus": 0.05, "battery_drain": 2.8, "weight": 1.4},
+    "unlock_requirements": {"money": 22000, "aesthetics_level": 30}
   },
   {
     "id": "lens_starter",
@@ -56,8 +156,28 @@
     "slot": "lens",
     "tier": 1,
     "price": 0,
-    "stats": {"lens_reach": 0.2, "lens_handling_penalty": 0.0},
+    "stats": {"lens_reach": 0.2, "lens_handling_penalty": 0.0, "weight": 0.18},
     "unlock_requirements": {}
+  },
+  {
+    "id": "lens_jifu_55_210",
+    "name": "Jifu 55-210mm F5.6-7.1",
+    "name_cn": "Jifu 55-210mm F5.6-7.1",
+    "slot": "lens",
+    "tier": 1,
+    "price": 700,
+    "stats": {"lens_reach": 0.32, "lens_handling_penalty": 0.05, "agility_bonus": 0.06, "weight": 0.35},
+    "unlock_requirements": {"money": 700}
+  },
+  {
+    "id": "lens_mikon_70_300",
+    "name": "Mikon 70-300mm F4.8-6.3",
+    "name_cn": "Mikon 70-300mm F4.8-6.3",
+    "slot": "lens",
+    "tier": 1,
+    "price": 1200,
+    "stats": {"lens_reach": 0.42, "lens_handling_penalty": 0.09, "agility_bonus": 0.04, "weight": 0.55},
+    "unlock_requirements": {"money": 1200}
   },
   {
     "id": "lens_tele_200",
@@ -66,8 +186,28 @@
     "slot": "lens",
     "tier": 2,
     "price": 1500,
-    "stats": {"lens_reach": 0.5, "lens_handling_penalty": 0.15},
+    "stats": {"lens_reach": 0.5, "lens_handling_penalty": 0.15, "weight": 0.76},
     "unlock_requirements": {"money": 1500}
+  },
+  {
+    "id": "lens_thony_70_350",
+    "name": "Thony 70-350mm F4.5-6.3",
+    "name_cn": "Thony 70-350mm F4.5-6.3",
+    "slot": "lens",
+    "tier": 2,
+    "price": 2400,
+    "stats": {"lens_reach": 0.58, "lens_handling_penalty": 0.18, "agility_bonus": 0.03, "weight": 0.83},
+    "unlock_requirements": {"money": 2400}
+  },
+  {
+    "id": "lens_jifu_150_500",
+    "name": "Jifu 150-500mm F6.3",
+    "name_cn": "Jifu 150-500mm F6.3",
+    "slot": "lens",
+    "tier": 3,
+    "price": 3600,
+    "stats": {"lens_reach": 0.74, "lens_handling_penalty": 0.34, "battery_drain": 0.1, "weight": 1.55},
+    "unlock_requirements": {"money": 3600, "telephoto_level": 6}
   },
   {
     "id": "lens_tele_400",
@@ -76,8 +216,38 @@
     "slot": "lens",
     "tier": 3,
     "price": 5000,
-    "stats": {"lens_reach": 0.8, "lens_handling_penalty": 0.35},
+    "stats": {"lens_reach": 0.8, "lens_handling_penalty": 0.35, "weight": 1.2},
     "unlock_requirements": {"money": 5000, "telephoto_level": 10}
+  },
+  {
+    "id": "lens_mikon_200_500_sport",
+    "name": "Mikon 200-500mm F5.6 Sport",
+    "name_cn": "Mikon 200-500mm F5.6 Sport",
+    "slot": "lens",
+    "tier": 3,
+    "price": 6200,
+    "stats": {"lens_reach": 0.88, "lens_handling_penalty": 0.37, "battery_drain": 0.1, "weight": 1.8},
+    "unlock_requirements": {"money": 6200, "telephoto_level": 12}
+  },
+  {
+    "id": "lens_kanon_100_500_l",
+    "name": "Kanon 100-500mm F4.5-7.1 L",
+    "name_cn": "Kanon 100-500mm F4.5-7.1 L",
+    "slot": "lens",
+    "tier": 4,
+    "price": 9000,
+    "stats": {"lens_reach": 0.94, "lens_handling_penalty": 0.32, "agility_bonus": 0.05, "battery_drain": 0.1, "weight": 1.35},
+    "unlock_requirements": {"money": 9000, "telephoto_level": 16}
+  },
+  {
+    "id": "lens_basselhald_400_prime",
+    "name": "Basselhald 400mm F4",
+    "name_cn": "Basselhald 400mm F4",
+    "slot": "lens",
+    "tier": 4,
+    "price": 12500,
+    "stats": {"lens_reach": 1.02, "lens_handling_penalty": 0.28, "battery_drain": 0.15, "weight": 1.9},
+    "unlock_requirements": {"money": 12500, "telephoto_level": 20, "snap_level": 12}
   },
   {
     "id": "lens_tele_600",
@@ -86,8 +256,38 @@
     "slot": "lens",
     "tier": 4,
     "price": 15000,
-    "stats": {"lens_reach": 1.0, "lens_handling_penalty": 0.55},
+    "stats": {"lens_reach": 1.0, "lens_handling_penalty": 0.55, "weight": 2.15},
     "unlock_requirements": {"money": 15000, "telephoto_level": 25}
+  },
+  {
+    "id": "lens_mikon_180_600",
+    "name": "Mikon 180-600mm F5.6-6.3",
+    "name_cn": "Mikon 180-600mm F5.6-6.3",
+    "slot": "lens",
+    "tier": 4,
+    "price": 17500,
+    "stats": {"lens_reach": 1.1, "lens_handling_penalty": 0.48, "battery_drain": 0.15, "weight": 2.05},
+    "unlock_requirements": {"money": 17500, "telephoto_level": 28}
+  },
+  {
+    "id": "lens_kanon_600_prime",
+    "name": "Kanon 600mm F4",
+    "name_cn": "Kanon 600mm F4",
+    "slot": "lens",
+    "tier": 5,
+    "price": 24000,
+    "stats": {"lens_reach": 1.22, "lens_handling_penalty": 0.38, "agility_bonus": 0.04, "battery_drain": 0.2, "weight": 3.05},
+    "unlock_requirements": {"money": 24000, "telephoto_level": 32, "snap_level": 18}
+  },
+  {
+    "id": "lens_basselhald_800_prime",
+    "name": "Basselhald 800mm F5.6",
+    "name_cn": "Basselhald 800mm F5.6",
+    "slot": "lens",
+    "tier": 5,
+    "price": 36000,
+    "stats": {"lens_reach": 1.35, "lens_handling_penalty": 0.62, "battery_drain": 0.25, "weight": 4.25},
+    "unlock_requirements": {"money": 36000, "telephoto_level": 40}
   },
   {
     "id": "clothing_starter",
@@ -107,7 +307,7 @@
     "tier": 2,
     "price": 800,
     "stats": {"clothing_stealth": 0.3},
-    "unlock_requirements": {"money": 800}
+    "unlock_requirements": {}
   },
   {
     "id": "clothing_ghillie",
@@ -120,13 +320,53 @@
     "unlock_requirements": {"money": 3000, "stealth_level": 15}
   },
   {
+    "id": "clothing_reed_runner",
+    "name": "Northpine Reed Runner",
+    "name_cn": "Northpine Reed Runner",
+    "slot": "clothing",
+    "tier": 2,
+    "price": 1500,
+    "stats": {"clothing_stealth": 0.22, "agility_bonus": 0.05},
+    "unlock_requirements": {"money": 1500, "stealth_level": 5}
+  },
+  {
+    "id": "clothing_forest_whisper",
+    "name": "Northpine Forest Whisper",
+    "name_cn": "Northpine Forest Whisper",
+    "slot": "clothing",
+    "tier": 3,
+    "price": 4600,
+    "stats": {"clothing_stealth": 0.48, "agility_bonus": 0.08},
+    "unlock_requirements": {"money": 4600, "stealth_level": 18}
+  },
+  {
+    "id": "clothing_glacier_hide",
+    "name": "Northpine Glacier Hide",
+    "name_cn": "Northpine Glacier Hide",
+    "slot": "clothing",
+    "tier": 4,
+    "price": 9800,
+    "stats": {"clothing_stealth": 0.78, "agility_bonus": 0.1},
+    "unlock_requirements": {"money": 9800, "stealth_level": 30}
+  },
+  {
     "id": "backpack_starter",
     "name": "Northpine DayPack 18",
     "name_cn": "Northpine DayPack 18",
     "slot": "backpack",
     "tier": 1,
     "price": 0,
-    "stats": {"storage_bonus": 0, "battery_bonus": 0, "food_bonus": 0},
+    "stats": {"storage_bonus": 0, "battery_bonus": 0, "food_bonus": 0, "carry_capacity": 7.5},
+    "unlock_requirements": {}
+  },
+  {
+    "id": "backpack_hide_satchel",
+    "name": "Northpine HideSatchel 24",
+    "name_cn": "Northpine HideSatchel 24",
+    "slot": "backpack",
+    "tier": 2,
+    "price": 700,
+    "stats": {"storage_bonus": 10, "battery_bonus": 30, "food_bonus": 30, "carry_capacity": 9.0},
     "unlock_requirements": {}
   },
   {
@@ -135,9 +375,9 @@
     "name_cn": "Northpine FieldPack 28",
     "slot": "backpack",
     "tier": 2,
-    "price": 900,
-    "stats": {"storage_bonus": 80, "battery_bonus": 30, "food_bonus": 30},
-    "unlock_requirements": {"money": 900, "packing_level": 5}
+    "price": 1500,
+    "stats": {"storage_bonus": 80, "battery_bonus": 30, "food_bonus": 30, "carry_capacity": 10.0},
+    "unlock_requirements": { "packing_level": 3}
   },
   {
     "id": "backpack_expedition",
@@ -146,8 +386,18 @@
     "slot": "backpack",
     "tier": 3,
     "price": 2600,
-    "stats": {"storage_bonus": 180, "battery_bonus": 60, "food_bonus": 60},
-    "unlock_requirements": {"money": 2600, "packing_level": 12}
+    "stats": {"storage_bonus": 180, "battery_bonus": 60, "food_bonus": 60, "carry_capacity": 13.5},
+    "unlock_requirements": {"money": 2600, "packing_level": 8}
+  },
+  {
+    "id": "backpack_marsh_pack",
+    "name": "Northpine MarshPack 45",
+    "name_cn": "Northpine MarshPack 45",
+    "slot": "backpack",
+    "tier": 3,
+    "price": 3800,
+    "stats": {"storage_bonus": 240, "battery_bonus": 90, "food_bonus": 100, "carry_capacity": 15.0},
+    "unlock_requirements": {"money": 3800, "packing_level": 15}
   },
   {
     "id": "backpack_mountain_frame",
@@ -156,8 +406,18 @@
     "slot": "backpack",
     "tier": 4,
     "price": 6200,
-    "stats": {"storage_bonus": 320, "battery_bonus": 120, "food_bonus": 120},
+    "stats": {"storage_bonus": 320, "battery_bonus": 120, "food_bonus": 120, "carry_capacity": 17.0},
     "unlock_requirements": {"money": 6200, "packing_level": 24}
+  },
+  {
+    "id": "backpack_basecamp_70",
+    "name": "Northpine Basecamp 70",
+    "name_cn": "Northpine Basecamp 70",
+    "slot": "backpack",
+    "tier": 5,
+    "price": 9800,
+    "stats": {"storage_bonus": 520, "battery_bonus": 180, "food_bonus": 220, "carry_capacity": 21.5},
+    "unlock_requirements": {"money": 9800, "packing_level": 32}
   },
   {
     "id": "storage_card_1gb",
@@ -325,7 +585,7 @@
     "name_cn": "TrailBite Mix",
     "slot": "supply",
     "tier": 1,
-    "price": 50,
+    "price": 20,
     "stats": {"food_bonus": 30},
     "unlock_requirements": {}
   },
@@ -335,7 +595,7 @@
     "name_cn": "TrailBite Bento",
     "slot": "supply",
     "tier": 2,
-    "price": 100,
+    "price": 50,
     "stats": {"food_bonus": 60},
     "unlock_requirements": {}
   }

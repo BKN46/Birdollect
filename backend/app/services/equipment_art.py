@@ -79,6 +79,14 @@ def _build_prompt(item: Equipment) -> str:
     return prompt
 
 
+def build_equipment_art_prompt(equipment_id: str) -> str:
+    """Public wrapper for generating the default equipment-art prompt."""
+    item = game_data.equipment.get(equipment_id)
+    if item is None:
+        raise ValueError(f"Unknown equipment id: {equipment_id}")
+    return _build_prompt(item)
+
+
 async def _has_pending_render_job(session: AsyncSession, asset_id: int) -> bool:
     """Return whether the asset already has a queued or running render job."""
     result = await session.execute(
@@ -189,6 +197,27 @@ async def ensure_equipment_art(
     return asset
 
 
+async def queue_equipment_art_regeneration(
+    session: AsyncSession,
+    equipment_id: str,
+    prompt: str | None = None,
+) -> EquipmentArtAsset:
+    """Queue a fresh equipment-art render job that overwrites the existing file."""
+    asset = await ensure_equipment_art(session, equipment_id)
+    asset.status = "preparing"
+    asset.completed_at = None
+
+    session.add(
+        EquipmentArtRenderJob(
+            asset_id=asset.id,
+            status="queued",
+            prompt=prompt.strip() if prompt and prompt.strip() else build_equipment_art_prompt(equipment_id),
+        )
+    )
+    logger.info("Queued equipment art regeneration: %s", asset.asset_key)
+    return asset
+
+
 async def process_equipment_render_jobs(session: AsyncSession) -> int:
     """Process queued equipment render jobs. Returns the number of jobs processed."""
     settings = get_settings()
@@ -224,10 +253,11 @@ async def process_equipment_render_jobs(session: AsyncSession) -> int:
         job.status = "failed"
         job.error_message = "Asset not found"
         job.completed_at = datetime.now(UTC)
+        await session.commit()
         return 1
 
     job.status = "running"
-    await session.flush()
+    await session.commit()
 
     try:
         image_bytes = await call_doubao_api(
@@ -244,7 +274,9 @@ async def process_equipment_render_jobs(session: AsyncSession) -> int:
         job.status = "done"
         job.completed_at = datetime.now(UTC)
 
-        image_url = get_equipment_art_static_url(asset.equipment_id)
+        await session.commit()
+
+        image_url = get_equipment_art_url_if_ready(asset.equipment_id)
         logger.info("Equipment art render complete: %s -> %s", asset.asset_key, image_url)
 
         await ws_manager.broadcast({
@@ -256,10 +288,13 @@ async def process_equipment_render_jobs(session: AsyncSession) -> int:
         })
 
     except Exception as exc:
+        await session.rollback()
         job.status = "failed"
         job.error_message = str(exc)[:500]
         job.completed_at = datetime.now(UTC)
         asset.status = "failed"
+        asset.completed_at = None
+        await session.commit()
         logger.error("Equipment art render failed for %s: %s", asset.asset_key, exc)
 
     return 1
@@ -267,6 +302,44 @@ async def process_equipment_render_jobs(session: AsyncSession) -> int:
 
 def get_equipment_art_url_if_ready(equipment_id: str) -> str | None:
     """Return the static URL for an equipment art image if the file exists on disk."""
-    if equipment_art_file_exists(equipment_id):
-        return get_equipment_art_static_url(equipment_id)
+    path = get_equipment_art_dir() / get_equipment_art_filename(equipment_id)
+    if path.is_file():
+        return f"{get_equipment_art_static_url(equipment_id)}?v={path.stat().st_mtime_ns}"
     return None
+
+
+async def retry_failed_equipment_jobs(session: AsyncSession) -> int:
+    """Reset the most recent failed equipment-art jobs back to queued."""
+    result = await session.execute(
+        select(EquipmentArtRenderJob)
+        .where(EquipmentArtRenderJob.status == "failed")
+        .order_by(EquipmentArtRenderJob.created_at.desc())
+    )
+    jobs = result.scalars().all()
+    count = 0
+    seen_assets: set[int] = set()
+
+    for job in jobs:
+        if job.asset_id in seen_assets:
+            continue
+        seen_assets.add(job.asset_id)
+
+        asset_result = await session.execute(
+            select(EquipmentArtAsset).where(EquipmentArtAsset.id == job.asset_id)
+        )
+        asset = asset_result.scalar_one_or_none()
+        if asset is None:
+            continue
+        if equipment_art_file_exists(asset.equipment_id):
+            continue
+        if await _has_pending_render_job(session, asset.id):
+            continue
+
+        job.status = "queued"
+        job.error_message = None
+        job.completed_at = None
+        asset.status = "preparing"
+        asset.completed_at = None
+        count += 1
+
+    return count

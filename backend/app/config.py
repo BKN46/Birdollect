@@ -1,9 +1,12 @@
 """Application configuration using pydantic-settings."""
 
-from pathlib import Path
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings
+
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
@@ -26,11 +29,23 @@ class Settings(BaseSettings):
     ai_image_api_url: str = "https://ark.cn-beijing.volces.com/api/v3/images/generations"
     ai_image_api_key: str = ""
     ai_render_interval_seconds: int = 30  # How often to check for queued render jobs
+    ai_failed_retry_interval_seconds: int = 3600  # Retry failed render jobs every hour
+
+    # Generic LLM integration (OpenAI-compatible chat completions)
+    llm_enabled: bool = False
+    llm_api_url: str = "https://ark.cn-beijing.volces.com/api/v3/chat/completions"
+    llm_api_key: str = ""
+    llm_model: str = ""
+    llm_timeout_seconds: int = 120
 
     # Static data path (card art stored under data/birds/{bird_id}/)
     data_dir: Path = Path(__file__).parent.parent.parent / "data"
 
-    model_config = {"env_file": ".env", "env_prefix": "BIRDOLLECT_"}
+    model_config = {
+        "env_file": str(BACKEND_DIR / ".env"),
+        "env_file_encoding": "utf-8",
+        "env_prefix": "BIRDOLLECT_",
+    }
 
 
 @lru_cache

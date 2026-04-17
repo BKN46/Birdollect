@@ -56,6 +56,11 @@ def clamp(value: float, min_val: float, max_val: float) -> float:
     return max(min_val, min(max_val, value))
 
 
+def _get_skill_bonus_levels(skill_level: int) -> int:
+    """Treat level 1 as baseline and scale bonuses linearly afterwards."""
+    return max(0, skill_level - 1)
+
+
 def calculate_photo_file_size(quality: float) -> int:
     """Calculate photo file size based solely on photo quality."""
     return int(clamp(round(4 + quality * 39), 1, 200))
@@ -132,15 +137,49 @@ def calculate_card_rarity_score(
     return int(round(weighted_total * 10))
 
 
+def calculate_telephoto_xp(
+    card_rarity: str | None,
+    lens_reach: float,
+    data: GameData | None = None,
+) -> float:
+    """Grant telephoto XP only when a true telephoto setup lands a shot.
+
+    Long-focus practice starts once the equipped lens contributes at least
+    +0.3 reach, and the XP amount follows the captured card rarity's data
+    multiplier so better shots teach more.
+    """
+    if card_rarity is None or lens_reach < 0.3:
+        return 0.0
+
+    if data is None:
+        data = game_data
+
+    rarity = data.card_rarities.get(card_rarity)
+    if rarity is None:
+        return 0.0
+
+    return float(rarity.value_multiplier)
+
+
 def _consume_supplies(
     battery_current: int,
     food_current: int,
     storage_remaining: int,
     total_storage_used: int,
+    battery_drain: float,
+    food_drain_rate: float,
 ) -> tuple[int, int, bool]:
     """Consume one minute of supplies and determine whether shooting must stop."""
-    battery_consumed = 1
-    food_consumed = 1
+    rounded_drain = max(1.0, battery_drain)
+    battery_consumed = max(1, int(math.floor(rounded_drain)))
+    fractional = rounded_drain - math.floor(rounded_drain)
+    if fractional > 0 and random.random() < fractional:
+        battery_consumed += 1
+    rounded_food_drain = max(1.0, food_drain_rate)
+    food_consumed = max(1, int(math.floor(rounded_food_drain)))
+    food_fractional = rounded_food_drain - math.floor(rounded_food_drain)
+    if food_fractional > 0 and random.random() < food_fractional:
+        food_consumed += 1
     new_battery = battery_current - battery_consumed
     new_food = food_current - food_consumed
     new_storage = storage_remaining - total_storage_used
@@ -226,11 +265,12 @@ def calculate_approach_success(
     gamma = 0.1  # clothing bonus factor
     delta = 0.05  # lens reach factor
     epsilon = 0.4  # alertness penalty factor
+    stealth_bonus_levels = _get_skill_bonus_levels(stealth_skill)
 
     p_approach = clamp(
         b_a
         + alpha * bird.body_size
-        + beta * stealth_skill
+        + beta * stealth_bonus_levels
         + gamma * clothing_bonus
         + delta * lens_reach
         - epsilon * bird.alertness,
@@ -246,6 +286,7 @@ def calculate_shot_success(
     snap_skill: int,
     telephoto_skill: int,
     lens_handling_penalty: float,
+    agility_bonus: float,
 ) -> bool:
     """Calculate whether the player successfully takes a photo.
 
@@ -256,11 +297,15 @@ def calculate_shot_success(
     theta = 0.03  # telephoto skill factor
     iota = 0.35  # behavior agility penalty
     kappa = 0.15  # lens handling penalty factor
+    lambd = 0.25  # gear agility bonus factor
+    snap_bonus_levels = _get_skill_bonus_levels(snap_skill)
+    telephoto_bonus_levels = _get_skill_bonus_levels(telephoto_skill)
 
     p_shot = clamp(
         b_s
-        + eta * snap_skill
-        + theta * telephoto_skill
+        + eta * snap_bonus_levels
+        + theta * telephoto_bonus_levels
+        + lambd * agility_bonus
         - iota * behavior_agility
         - kappa * lens_handling_penalty,
         0.02,
@@ -275,10 +320,10 @@ def roll_card_rarity(aesthetics_level: int) -> str:
     Base distribution: Normal 90%, Silver 8%, Gold 1.5%, Competition 0.45%, Collection 0.05%
     Aesthetics skill scales the high-rarity pool from 10% up to 30% (3x multiplier at max).
     """
-    # Calculate aesthetics multiplier (1.0 at level 1, up to 3.0 at high levels)
+    # Level 1 keeps the base distribution; level 50 reaches the original 3x cap.
     max_multiplier = 3.0
-    # Assuming max skill level ~50 for scaling
-    multiplier = 1.0 + (max_multiplier - 1.0) * min(aesthetics_level / 50.0, 1.0)
+    aesthetics_progress = min(_get_skill_bonus_levels(aesthetics_level) / 49.0, 1.0)
+    multiplier = 1.0 + (max_multiplier - 1.0) * aesthetics_progress
 
     # Base high-rarity probabilities
     base_silver = 0.08
@@ -349,6 +394,7 @@ def process_tick(
     battery_current: int,
     food_current: int,
     storage_remaining: int,
+    food_drain_rate: float = 1.0,
     data: GameData | None = None,
 ) -> TickResult:
     """Process a single minute tick for a player in shooting state.
@@ -367,7 +413,7 @@ def process_tick(
 
     # Determine number of encounters this tick (0-3)
     scouting = player_skills.get("scouting", 1)
-    base_encounter_chance = 0.6 + 0.01 * scouting
+    base_encounter_chance = 0.6 + 0.01 * _get_skill_bonus_levels(scouting)
     num_encounters = 0
     for _ in range(3):
         if random.random() < base_encounter_chance:
@@ -387,6 +433,8 @@ def process_tick(
             food_current,
             storage_remaining,
             0,
+            equipment_stats.get("battery_drain", 1.0),
+            food_drain_rate,
         )
         return TickResult(
             encounters=[],
@@ -449,8 +497,15 @@ def process_tick(
             snap = player_skills.get("snap", 1)
             telephoto = player_skills.get("telephoto", 1)
             lens_penalty = equipment_stats.get("lens_handling_penalty", 0.0)
+            lens_reach = equipment_stats.get("lens_reach", 0.0)
+            agility_bonus = equipment_stats.get("agility_bonus", 0.0)
             shot_success = calculate_shot_success(
-                selected_bird, behavior.agility_modifier, snap, telephoto, lens_penalty
+                selected_bird,
+                behavior.agility_modifier,
+                snap,
+                telephoto,
+                lens_penalty,
+                agility_bonus,
             )
 
             if shot_success:
@@ -517,14 +572,17 @@ def process_tick(
             snap_bonus = 2.0 if behavior.agility_modifier > 0.6 else 1.0
             skill_xp["snap"] = skill_xp.get("snap", 0) + snap_bonus
             skill_xp["aesthetics"] = skill_xp.get("aesthetics", 0) + quality * 0.5
-            if equipment_stats.get("lens_reach", 0) > 0.5:
-                skill_xp["telephoto"] = skill_xp.get("telephoto", 0) + 1.0
+            telephoto_xp = calculate_telephoto_xp(card_rarity, lens_reach, data)
+            if telephoto_xp > 0:
+                skill_xp["telephoto"] = skill_xp.get("telephoto", 0) + telephoto_xp
 
     battery_consumed, food_consumed, should_return = _consume_supplies(
         battery_current,
         food_current,
         storage_remaining,
         total_storage,
+        equipment_stats.get("battery_drain", 1.0),
+        food_drain_rate,
     )
 
     # Summary text

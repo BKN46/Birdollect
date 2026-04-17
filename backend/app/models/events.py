@@ -35,6 +35,21 @@ class PendingEvent(Base):
     )
 
 
+class BirdArtIssueReport(Base):
+    """Tracks accepted player bird-art issue submissions for daily rate limits."""
+
+    __tablename__ = "bird_art_issue_reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"), nullable=False, index=True)
+    bird_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    behavior_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    template_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    issue_type: Mapped[str] = mapped_column(String(32), nullable=False)
+    description: Mapped[str] = mapped_column(Text, default="")
+    reported_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False, index=True)
+
+
 class CardArtAsset(Base):
     """Tracks AI-generated card art assets."""
 

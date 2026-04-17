@@ -124,11 +124,255 @@
   overflow-wrap: anywhere;
 }
 
+.equipment-analysis-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background:
+    radial-gradient(circle at top right, rgba(122, 158, 126, 0.12), transparent 32%),
+    linear-gradient(180deg, rgba(255, 248, 231, 0.95), rgba(250, 241, 221, 0.9));
+}
+
+.equipment-analysis-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.equipment-analysis-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.equipment-analysis-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.equipment-analysis-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.equipment-analysis-section-title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--color-moss-dark);
+}
+
+.equipment-attribute-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-sm);
+}
+
+.equipment-attribute-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: rgba(255, 252, 244, 0.92);
+  border: 1px solid rgba(184, 149, 106, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.equipment-attribute-card.tone-positive {
+  border-color: rgba(122, 158, 126, 0.35);
+  background: linear-gradient(180deg, rgba(245, 251, 242, 0.96), rgba(237, 247, 233, 0.92));
+}
+
+.equipment-attribute-card.tone-negative {
+  border-color: rgba(184, 149, 106, 0.38);
+  background: linear-gradient(180deg, rgba(255, 248, 239, 0.96), rgba(250, 236, 219, 0.92));
+}
+
+.equipment-attribute-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.equipment-attribute-label {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.equipment-attribute-value {
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-moss-dark);
+}
+
+.equipment-attribute-effect {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.equipment-rarity-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.equipment-rarity-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.equipment-rarity-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.82rem;
+}
+
+.equipment-rarity-label {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.equipment-rarity-value {
+  color: var(--color-text-muted);
+}
+
+.equipment-rarity-track {
+  height: 9px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: rgba(184, 149, 106, 0.18);
+}
+
+.equipment-rarity-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+}
+
+.equipment-rarity-fill.rarity-normal {
+  background: linear-gradient(90deg, #8da18a, #a6b9a3);
+}
+
+.equipment-rarity-fill.rarity-silver {
+  background: linear-gradient(90deg, #b3b9c9, #d8dce8);
+}
+
+.equipment-rarity-fill.rarity-gold {
+  background: linear-gradient(90deg, #c6922f, #f0c561);
+}
+
+.equipment-rarity-fill.rarity-competition {
+  background: linear-gradient(90deg, #d66c2a, #ef9a42);
+}
+
+.equipment-rarity-fill.rarity-collection {
+  background: linear-gradient(90deg, #8f4b2b, #c57d57);
+}
+
 /* Shop card grid */
 .shop-grid {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
+}
+
+.shop-category-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background:
+    radial-gradient(circle at top right, rgba(122, 158, 126, 0.12), transparent 34%),
+    linear-gradient(180deg, rgba(255, 248, 231, 0.96), rgba(248, 239, 217, 0.92));
+}
+
+.shop-category-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shop-category-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.shop-category-subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.shop-primary-tabs,
+.shop-secondary-tabs {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+
+.shop-primary-tabs::-webkit-scrollbar,
+.shop-secondary-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.shop-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 1px solid rgba(184, 149, 106, 0.28);
+  border-radius: var(--radius-full);
+  background: rgba(255, 252, 244, 0.92);
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+.shop-filter-pill:hover {
+  transform: translateY(-1px);
+}
+
+.shop-filter-pill.active {
+  border-color: rgba(122, 158, 126, 0.45);
+  background: linear-gradient(180deg, rgba(241, 248, 239, 0.98), rgba(230, 241, 227, 0.94));
+  color: var(--color-moss-dark);
+}
+
+.shop-filter-pill-secondary {
+  font-weight: 500;
+}
+
+.shop-filter-pill-count {
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+  background: rgba(184, 149, 106, 0.16);
+  color: inherit;
+  font-size: 0.72rem;
+  text-align: center;
 }
 
 .shop-section {
@@ -140,10 +384,24 @@
 .shop-section-title {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-xs);
   font-family: var(--font-display);
   font-size: 1rem;
   color: var(--color-text);
+}
+
+.shop-section-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.shop-section-count {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-text-light);
 }
 
 .shop-card-grid {
@@ -243,6 +501,12 @@
   color: var(--color-text-muted);
 }
 
+.equipment-skills-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
 .locked-text {
   display: flex;
   align-items: center;
@@ -256,6 +520,14 @@
 }
 
 @media (max-width: 480px) {
+  .tab-switcher {
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    flex: 1 1 calc(33% - var(--space-xs));
+  }
+
   .equip-slot-card {
     grid-template-columns: 72px minmax(0, 1fr);
   }

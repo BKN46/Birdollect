@@ -1,8 +1,53 @@
 /** Player-related TypeScript types */
 
+export function createClientId(): string {
+  const cryptoApi = globalThis.crypto
+  if (cryptoApi && typeof cryptoApi.randomUUID === 'function') {
+    return cryptoApi.randomUUID()
+  }
+
+  const bytes = new Uint8Array(16)
+  if (cryptoApi && typeof cryptoApi.getRandomValues === 'function') {
+    cryptoApi.getRandomValues(bytes)
+  } else {
+    for (let index = 0; index < bytes.length; index += 1) {
+      bytes[index] = Math.floor(Math.random() * 256)
+    }
+  }
+
+  const versionByte = bytes[6] ?? 0
+  const variantByte = bytes[8] ?? 0
+  bytes[6] = (versionByte & 0x0f) | 0x40
+  bytes[8] = (variantByte & 0x3f) | 0x80
+
+  const hex = Array.from(bytes, (value) => value.toString(16).padStart(2, '0'))
+  return `${hex.slice(0, 4).join('')}-${hex.slice(4, 6).join('')}-${hex.slice(6, 8).join('')}-${hex.slice(8, 10).join('')}-${hex.slice(10, 16).join('')}`
+}
+
 export interface PlayerSkillData {
   level: number
   experience: number
+}
+
+export interface ShootingProfileAttribute {
+  section: string
+  key: string
+  label: string
+  value_text: string
+  effect_text: string
+  tone: 'positive' | 'negative' | 'neutral'
+}
+
+export interface ShootingProfileRarity {
+  rarity: string
+  label: string
+  probability: number
+  probability_text: string
+}
+
+export interface ShootingProfile {
+  attributes: ShootingProfileAttribute[]
+  rarity_distribution: ShootingProfileRarity[]
 }
 
 export interface Player {
@@ -11,6 +56,8 @@ export interface Player {
   home_region: string
   current_state: 'home' | 'traveling' | 'shooting' | 'returning'
   current_location_id: string | null
+  transit_started_at: string | null
+  transit_arrival_at: string | null
   likes: number
   money: number
   camera_id: string | null
@@ -24,13 +71,16 @@ export interface Player {
   battery_current: number
   food_max: number
   food_current: number
-  backpack_capacity_remaining: number
-  backpack_capacity_total: number
+  carry_weight: number
+  carry_capacity: number
+  carry_load_ratio: number
+  food_drain_rate: number
   hard_drive_capacity: number
   hard_drive_used: number
   last_tick_at: string
   next_tick_at: string
   skills: Record<string, PlayerSkillData>
+  shooting_profile: ShootingProfile
 }
 
 export interface EncounterData {
@@ -57,13 +107,16 @@ export interface TickResultData {
   food: number
   storage_card_used: number
   storage_remaining: number
-  backpack_capacity_remaining: number
-  backpack_capacity_total: number
+  carry_weight: number
+  carry_capacity: number
+  carry_load_ratio: number
+  food_drain_rate: number
   should_return: boolean
+  reward_events: RewardEvent[]
 }
 
 export interface WsMessage {
-  type: 'tick_result' | 'travel_arrived' | 'returned_home' | 'art_ready' | 'equipment_art_ready' | 'pong' | 'action_result' | 'action_error'
+  type: 'tick_result' | 'travel_arrived' | 'returned_home' | 'art_ready' | 'equipment_art_ready' | 'card_story_ready' | 'pong' | 'action_result' | 'action_error'
   data?: unknown
   action?: string
   req_id?: string
@@ -77,10 +130,25 @@ export interface Toast {
   type: 'info' | 'success' | 'error'
 }
 
+export interface RewardEvent {
+  kind: 'achievement' | 'daily_bird'
+  title: string
+  description: string
+  reward_money: number
+}
+
 export interface CardStack {
   id: number
   bird_id: string
   bird_name_cn: string
+  is_new_species_discovery: boolean
+  gameplay_rarity: string
+  taxonomy_order: string
+  taxonomy_order_cn: string
+  taxonomy_family: string
+  taxonomy_family_cn: string
+  taxonomy_genus: string
+  encyclopedia_url: string
   behavior_id: string
   behavior_name_cn: string
   template_number: number
@@ -95,6 +163,8 @@ export interface CardStack {
   file_size: number
   quantity: number
   is_locked: boolean
+  capture_story: string
+  capture_story_status: 'not_needed' | 'preparing' | 'ready' | 'failed'
   image_url: string | null
   image_status: 'preparing' | 'ready'
   first_obtained_at: string
@@ -104,6 +174,12 @@ export interface CardStack {
 export interface ArtReadyData {
   asset_key: string
   image_url: string
+}
+
+export interface CardStoryReadyData {
+  stack_id: number
+  capture_story: string
+  capture_story_status: 'ready'
 }
 
 export interface EquipmentArtReadyData {
@@ -144,10 +220,74 @@ export interface RankingEntry {
   is_self: boolean
 }
 
+export interface TodayTopCardEntry {
+  player_id: number
+  username: string
+  bird_id: string
+  behavior_id: string
+  template_number: number
+  display_name: string
+  card_rarity: string
+  rarity_score: number
+  captured_at: string
+  image_url: string | null
+  image_status: 'preparing' | 'ready'
+}
+
 export interface RankingsData {
   player_rank: number
   total_players: number
   entries: RankingEntry[]
+  today_top_cards: TodayTopCardEntry[]
+}
+
+export interface TravelOptionData {
+  mode: 'standard' | 'train' | 'plane'
+  label: string
+  travel_minutes: number
+  price: number
+  enabled: boolean
+  disabled_reason: string | null
+}
+
+export interface DailyBirdData {
+  date: string
+  bird_id: string
+  name_cn: string
+  name_en: string
+  scientific_name: string
+  encyclopedia_url: string
+  iucn_level: string
+  gameplay_rarity: string
+  terrain_labels: string[]
+  starter_locations: string[]
+  reward_money: number
+  claimed_today: boolean
+  claimed_at: string | null
+}
+
+export interface AchievementItemData {
+  id: string
+  name_cn: string
+  description: string
+  reward_money: number
+  progress_value: number
+  target_value: number
+  is_completed: boolean
+  is_awarded: boolean
+  awarded_at: string | null
+}
+
+export interface AchievementProgressData {
+  completed_count: number
+  total_count: number
+  items: AchievementItemData[]
+}
+
+export interface HomeData {
+  daily_bird: DailyBirdData | null
+  achievements: AchievementProgressData
+  reward_events: RewardEvent[]
 }
 
 export interface DexBehavior {
@@ -166,6 +306,12 @@ export interface DexEntry {
   name_cn: string
   name_en: string
   scientific_name: string
+  taxonomy_order: string
+  taxonomy_order_cn: string
+  taxonomy_family: string
+  taxonomy_family_cn: string
+  taxonomy_genus: string
+  encyclopedia_url: string
   iucn_level: string
   gameplay_rarity: string
   discovered_behaviors: string[]
@@ -214,6 +360,34 @@ export interface ShopData {
   categories: ShopCategoryData[]
 }
 
+export interface AdminBehaviorOption {
+  id: string
+  name_cn: string
+}
+
+export interface AdminBirdOption {
+  id: string
+  name_cn: string
+  behaviors: AdminBehaviorOption[]
+}
+
+export interface AdminCardRarityOption {
+  id: string
+  name_cn: string
+}
+
+export interface AdminEquipmentOption {
+  id: string
+  name_cn: string
+  slot: string
+}
+
+export interface AdminData {
+  birds: AdminBirdOption[]
+  card_rarities: AdminCardRarityOption[]
+  equipment: AdminEquipmentOption[]
+}
+
 export type HomeRegion = 'northeast' | 'north_china' | 'central' | 'south'
 
 export const HOME_REGION_NAMES: Record<HomeRegion, string> = {
@@ -246,4 +420,8 @@ export function formatStorage(mb: number): string {
 
 export function formatPhotoFileSize(mb: number): string {
   return `${Math.round(mb)}MB`
+}
+
+export function formatCarryWeight(kg: number): string {
+  return `${kg?.toFixed(1)}kg`
 }

@@ -5,6 +5,11 @@ import json
 
 from fastapi import WebSocket
 
+SESSION_REPLACED_CLOSE_CODE = 4001
+SESSION_REPLACED_CLOSE_REASON = "session_replaced"
+SESSION_ACTIVE_CLOSE_CODE = 4002
+SESSION_ACTIVE_CLOSE_REASON = "session_active_elsewhere"
+
 
 class ConnectionManager:
     """Manages active WebSocket connections per player."""
@@ -12,16 +17,43 @@ class ConnectionManager:
     def __init__(self) -> None:
         self._connections: dict[int, WebSocket] = {}
 
-    async def connect(self, player_id: int, websocket: WebSocket) -> None:
-        """Accept and register a WebSocket connection."""
-        await websocket.accept()
-        # Close existing connection if any
-        if player_id in self._connections:
+    async def connect(
+        self,
+        player_id: int,
+        websocket: WebSocket,
+        takeover: bool = False,
+    ) -> bool:
+        """Accept and register a WebSocket connection.
+
+        Returns True when the websocket becomes the active session. When an
+        active session already exists and *takeover* is False, the newcomer is
+        accepted only long enough to receive a close frame and then rejected.
+        """
+        existing = self._connections.get(player_id)
+
+        if existing is not None and existing is not websocket:
+            await websocket.accept()
+
+            if not takeover:
+                await websocket.close(
+                    code=SESSION_ACTIVE_CLOSE_CODE,
+                    reason=SESSION_ACTIVE_CLOSE_REASON,
+                )
+                return False
+
+            self._connections[player_id] = websocket
             try:
-                await self._connections[player_id].close()
+                await existing.close(
+                    code=SESSION_REPLACED_CLOSE_CODE,
+                    reason=SESSION_REPLACED_CLOSE_REASON,
+                )
             except Exception:
                 pass
+            return True
+
+        await websocket.accept()
         self._connections[player_id] = websocket
+        return True
 
     def disconnect(self, player_id: int, websocket: WebSocket | None = None) -> None:
         """Remove a player's WebSocket connection.

@@ -1,0 +1,166 @@
+.bird-art-issue-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: max(var(--space-md), env(safe-area-inset-top)) var(--space-md) max(var(--space-md), env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  min-height: 100dvh;
+  background: rgba(47, 35, 20, 0.54);
+  backdrop-filter: blur(6px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.bird-art-issue-dialog {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: auto 0;
+  box-sizing: border-box;
+}
+
+.bird-art-issue-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.bird-art-issue-dialog-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+}
+
+.bird-art-issue-dialog-subtitle {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-text-light);
+  line-height: 1.5;
+}
+
+.bird-art-issue-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-cream-dark);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.bird-art-issue-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: 12px;
+}
+
+.bird-art-issue-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bird-art-issue-field span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.bird-art-issue-field select,
+.bird-art-issue-field textarea {
+  width: 100%;
+  border: 1px solid var(--color-cream-dark);
+  border-radius: var(--radius-sm);
+  background: #fffdf7;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.bird-art-issue-field select {
+  min-height: 40px;
+  padding: 0 12px;
+}
+
+.bird-art-issue-field textarea {
+  resize: vertical;
+  min-height: 110px;
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+
+.bird-art-issue-preview {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-sm);
+  border-radius: var(--radius-md);
+  background: #f7f0e1;
+  border: 1px solid var(--color-cream-dark);
+}
+
+.bird-art-issue-preview-image {
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: #f1e4c2;
+  aspect-ratio: 4 / 3;
+}
+
+.bird-art-issue-preview-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bird-art-issue-preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--color-text-light);
+  font-size: 12px;
+}
+
+.bird-art-issue-preview-meta strong {
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.bird-art-issue-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-light);
+}
+
+.bird-art-issue-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+@media (max-width: 640px) {
+  .bird-art-issue-preview {
+    grid-template-columns: 1fr;
+  }
+
+  .bird-art-issue-dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .bird-art-issue-dialog-actions .btn,
+  .bird-art-issue-dialog-actions .btn-secondary {
+    width: 100%;
+  }
+}

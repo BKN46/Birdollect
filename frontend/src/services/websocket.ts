@@ -5,9 +5,30 @@
  */
 
 import { usePlayerStore } from '../stores/playerStore'
-import type { ArtReadyData, EquipmentArtReadyData, Player, TickResultData, WsMessage } from '../types'
+import { createClientId } from '../types'
+import type { ArtReadyData, CardStoryReadyData, EquipmentArtReadyData, Player, RewardEvent, TickResultData, WsMessage } from '../types'
 
 export const EQUIPMENT_ART_READY_EVENT = 'birdollect:equipment-art-ready'
+const SESSION_REPLACED_CLOSE_CODE = 4001
+const SESSION_REPLACED_CLOSE_REASON = 'session_replaced'
+const SESSION_ACTIVE_CLOSE_CODE = 4002
+const SESSION_ACTIVE_CLOSE_REASON = 'session_active_elsewhere'
+const SESSION_REPLACED_MESSAGE = '该账号已在其他页面或设备连接。若要继续使用当前页面，请点击重新连接。'
+const SESSION_ACTIVE_MESSAGE = '该账号当前已在其他页面或设备在线。若要接管连接，请点击手动重连。'
+const DEDUPED_WS_ACTIONS = new Set([
+  'get_status',
+  'get_home_data',
+  'get_regions',
+  'get_dex',
+  'get_inventory',
+  'get_shop',
+  'get_rankings',
+  'get_admin_data',
+])
+
+interface ConnectWebSocketOptions {
+  force?: boolean
+}
 
 let ws: WebSocket | null = null
 let activePlayerId: number | null = null
@@ -31,6 +52,7 @@ interface PendingRequest {
 }
 
 const pendingRequests = new Map<string, PendingRequest>()
+const inflightDedupedRequests = new Map<string, Promise<unknown>>()
 
 /**
  * Send an action over WebSocket and await the response.
@@ -50,8 +72,37 @@ export async function wsRequest<T = Record<string, unknown>>(
     throw new Error('未连接到服务器')
   }
 
+  const dedupeKey = _getDedupeRequestKey(action, data)
+  if (dedupeKey) {
+    const existingPromise = inflightDedupedRequests.get(dedupeKey)
+    if (existingPromise) {
+      return existingPromise as Promise<T>
+    }
+  }
+
+  const requestPromise = _sendRequest<T>(action, data)
+  if (!dedupeKey) {
+    return requestPromise
+  }
+
+  inflightDedupedRequests.set(dedupeKey, requestPromise)
+  void requestPromise.finally(() => {
+    const inflightPromise = inflightDedupedRequests.get(dedupeKey)
+    if (inflightPromise === requestPromise) {
+      inflightDedupedRequests.delete(dedupeKey)
+    }
+  })
+
+  return requestPromise
+}
+
+function _sendRequest<T>(
+  action: string,
+  data?: Record<string, unknown>,
+): Promise<T> {
+
   return new Promise<T>((resolve, reject) => {
-    const reqId = crypto.randomUUID()
+    const reqId = createClientId()
     const timer = setTimeout(() => {
       pendingRequests.delete(reqId)
       reject(new Error('请求超时'))
@@ -69,8 +120,9 @@ export async function wsRequest<T = Record<string, unknown>>(
 
 // ── Connection management ────────────────────────────────
 
-export function connectWebSocket(playerId: number): void {
+export function connectWebSocket(playerId: number, options: ConnectWebSocketOptions = {}): void {
   storedPlayerId = playerId
+  usePlayerStore.getState().setReconnectPrompt(null)
   if (reconnectTimer) {
     clearTimeout(reconnectTimer)
     reconnectTimer = null
@@ -95,7 +147,8 @@ export function connectWebSocket(playerId: number): void {
   })
 
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-  const url = `${protocol}//${window.location.host}/ws/${playerId}`
+  const takeoverQuery = options.force ? '?takeover=true' : ''
+  const url = `${protocol}//${window.location.host}/ws/${playerId}${takeoverQuery}`
   const socket = new WebSocket(url)
   ws = socket
   activePlayerId = playerId
@@ -141,25 +194,50 @@ export function connectWebSocket(playerId: number): void {
     }
   }
 
-  socket.onclose = () => {
+  socket.onclose = (event: CloseEvent) => {
     if (!_isActiveSocket(socket)) {
       return
     }
 
     ws = null
     activePlayerId = null
-    usePlayerStore.getState().setConnected(false)
+    const store = usePlayerStore.getState()
+    const wasSessionReplaced = (
+      event.code === SESSION_REPLACED_CLOSE_CODE
+      || event.reason === SESSION_REPLACED_CLOSE_REASON
+    )
+    const hasActiveSessionElsewhere = (
+      event.code === SESSION_ACTIVE_CLOSE_CODE
+      || event.reason === SESSION_ACTIVE_CLOSE_REASON
+    )
+    const disconnectReason = wasSessionReplaced
+      ? '账号已在其他地方连接，请手动重连'
+      : hasActiveSessionElsewhere
+        ? '账号已在其他地方在线，请手动接管连接'
+      : '连接已断开'
+
+    store.setConnected(false)
     stopHeartbeat()
 
     // Reject open promise if connection never succeeded
     if (_openReject) {
-      _openReject(new Error('连接失败'))
+      _openReject(new Error(wasSessionReplaced ? disconnectReason : '连接失败'))
     }
     _openResolve = null
     _openReject = null
     _openPromise = null
 
-    _rejectAllPending('连接已断开')
+    _rejectAllPending(disconnectReason)
+
+    if (hasActiveSessionElsewhere) {
+      store.setReconnectPrompt(SESSION_ACTIVE_MESSAGE)
+      return
+    }
+
+    if (wasSessionReplaced) {
+      store.setReconnectPrompt(SESSION_REPLACED_MESSAGE)
+      return
+    }
 
     // Exponential-backoff reconnect
     if (storedPlayerId !== null) {
@@ -191,7 +269,9 @@ function _isActiveSocket(socket: WebSocket): boolean {
 }
 
 function _closeActiveSocket(reason: string): void {
-  usePlayerStore.getState().setConnected(false)
+  const store = usePlayerStore.getState()
+  store.setConnected(false)
+  store.setReconnectPrompt(null)
   stopHeartbeat()
   _rejectAllPending(reason)
   if (_openReject) {
@@ -217,6 +297,17 @@ function _isSessionInvalidError(error: unknown): boolean {
   }
 
   return error.message === 'Player not found'
+}
+
+function _getDedupeRequestKey(
+  action: string,
+  data?: Record<string, unknown>,
+): string | null {
+  if (!DEDUPED_WS_ACTIONS.has(action)) {
+    return null
+  }
+
+  return `${action}:${JSON.stringify(data ?? {})}`
 }
 
 function _rejectAllPending(reason: string): void {
@@ -251,6 +342,10 @@ function stopHeartbeat(): void {
 function handleMessage(msg: WsMessage): void {
   const store = usePlayerStore.getState()
 
+  if (msg.player && msg.type !== 'action_result') {
+    store.setPlayer(msg.player)
+  }
+
   switch (msg.type) {
     case 'action_result': {
       // Auto-update player if server included fresh state
@@ -284,26 +379,38 @@ function handleMessage(msg: WsMessage): void {
     case 'tick_result': {
       const data = msg.data as TickResultData
       store.addTickResult(data)
-      store.updatePlayer({
-        likes: (store.player?.likes ?? 0) + data.total_likes,
-        battery_current: data.battery,
-        food_current: data.food,
-        storage_card_used: data.storage_card_used,
-        backpack_capacity_remaining: data.backpack_capacity_remaining,
-        backpack_capacity_total: data.backpack_capacity_total,
-        last_tick_at: data.occurred_at,
-        next_tick_at: data.next_tick_at,
-      })
+      if (!msg.player) {
+        store.updatePlayer({
+          likes: (store.player?.likes ?? 0) + data.total_likes,
+          battery_current: data.battery,
+          food_current: data.food,
+          storage_card_used: data.storage_card_used,
+          carry_weight: data.carry_weight,
+          carry_capacity: data.carry_capacity,
+          carry_load_ratio: data.carry_load_ratio,
+          food_drain_rate: data.food_drain_rate,
+          last_tick_at: data.occurred_at,
+          next_tick_at: data.next_tick_at,
+        })
+      }
+      for (const rewardEvent of data.reward_events ?? []) {
+        store.addToast(`${rewardEvent.title} +${rewardEvent.reward_money}金`, 'success')
+      }
       break
     }
 
     case 'travel_arrived': {
-      const data = (msg.data ?? {}) as { next_tick_at?: string }
+      const data = (msg.data ?? {}) as { next_tick_at?: string; reward_events?: RewardEvent[] }
       store.updatePlayer({
         current_state: 'shooting',
+        transit_started_at: null,
+        transit_arrival_at: null,
         ...(data.next_tick_at ? { next_tick_at: data.next_tick_at } : {}),
       })
       store.addToast('已到达目的地，开始拍摄！', 'success')
+      for (const rewardEvent of data.reward_events ?? []) {
+        store.addToast(`${rewardEvent.title} +${rewardEvent.reward_money}金`, 'success')
+      }
       break
     }
 
@@ -312,18 +419,24 @@ function handleMessage(msg: WsMessage): void {
         battery?: number
         food?: number
         storage_card_used?: number
-        backpack_capacity_remaining?: number
-        backpack_capacity_total?: number
+        carry_weight?: number
+        carry_capacity?: number
+        carry_load_ratio?: number
+        food_drain_rate?: number
         next_tick_at?: string
       }
       store.updatePlayer({
         current_state: 'home',
         current_location_id: null,
+        transit_started_at: null,
+        transit_arrival_at: null,
         battery_current: data.battery ?? store.player?.battery_max ?? 60,
         food_current: data.food ?? store.player?.food_current ?? 60,
         storage_card_used: data.storage_card_used ?? 0,
-        backpack_capacity_remaining: data.backpack_capacity_remaining ?? store.player?.backpack_capacity_remaining ?? 0,
-        backpack_capacity_total: data.backpack_capacity_total ?? store.player?.backpack_capacity_total ?? 0,
+        carry_weight: data.carry_weight ?? store.player?.carry_weight ?? 0,
+        carry_capacity: data.carry_capacity ?? store.player?.carry_capacity ?? 0,
+        carry_load_ratio: data.carry_load_ratio ?? store.player?.carry_load_ratio ?? 0,
+        food_drain_rate: data.food_drain_rate ?? store.player?.food_drain_rate ?? 1,
         next_tick_at: data.next_tick_at ?? store.player?.next_tick_at ?? '',
       })
       store.addToast('已返回家中', 'info')
@@ -342,6 +455,12 @@ function handleMessage(msg: WsMessage): void {
     case 'equipment_art_ready': {
       const artData = msg.data as EquipmentArtReadyData
       store.updateEquipmentArt(artData.equipment_id, artData.image_url)
+      break
+    }
+
+    case 'card_story_ready': {
+      const storyData = msg.data as CardStoryReadyData
+      store.updateCardStory(storyData.stack_id, storyData.capture_story, storyData.capture_story_status)
       break
     }
 

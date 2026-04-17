@@ -3,7 +3,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, func
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
@@ -38,6 +38,8 @@ class Player(Base):
     home_region: Mapped[str] = mapped_column(String(32), nullable=False)
     current_state: Mapped[str] = mapped_column(String(20), default=PlayerState.HOME)
     current_location_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    travel_arrivals_total: Mapped[int] = mapped_column(Integer, default=0)
+    cross_region_arrivals_total: Mapped[int] = mapped_column(Integer, default=0)
 
     # Currency
     likes: Mapped[int] = mapped_column(Integer, default=0)
@@ -141,6 +143,11 @@ class PlayerCardStack(Base):
     # Image
     art_asset_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
+    # Generated high-rarity flavor text
+    capture_story: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    capture_story_status: Mapped[str] = mapped_column(String(20), default="not_needed", nullable=False)
+    capture_story_error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
     first_obtained_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), nullable=False
     )
@@ -172,3 +179,56 @@ class PlayerBirdDexEntry(Base):
     )
 
     player: Mapped["Player"] = relationship(back_populates="dex_entries")
+
+
+class PlayerPhotoCapture(Base):
+    """Immutable per-photo capture records for daily leaderboards and achievements."""
+
+    __tablename__ = "player_photo_captures"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"), nullable=False, index=True)
+    bird_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    behavior_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    template_number: Mapped[int] = mapped_column(Integer, nullable=False)
+    card_rarity: Mapped[str] = mapped_column(String(20), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(128), nullable=False)
+    rarity_score: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    captured_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False, index=True
+    )
+
+
+class PlayerAchievementReward(Base):
+    """One-time achievement reward grants for a player."""
+
+    __tablename__ = "player_achievement_rewards"
+    __table_args__ = (
+        UniqueConstraint("player_id", "achievement_id", name="uq_player_achievement_reward"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"), nullable=False, index=True)
+    achievement_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    reward_money: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    awarded_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False, index=True
+    )
+
+
+class PlayerDailyBirdReward(Base):
+    """Tracks whether a player has claimed the daily bird reward for a given UTC date."""
+
+    __tablename__ = "player_daily_bird_rewards"
+    __table_args__ = (
+        UniqueConstraint("player_id", "reward_date", name="uq_player_daily_bird_reward"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id"), nullable=False, index=True)
+    reward_date: Mapped[str] = mapped_column(String(10), nullable=False, index=True)
+    bird_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    reward_money: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
+    awarded_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False, index=True
+    )

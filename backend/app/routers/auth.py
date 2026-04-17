@@ -36,11 +36,38 @@ class LoginRequest(BaseModel):
 class PlayerResponse(BaseModel):
     """Player data response."""
 
+
+class ShootingProfileAttributeResponse(BaseModel):
+    section: str
+    key: str
+    label: str
+    value_text: str
+    effect_text: str
+    tone: str
+
+
+class ShootingProfileRarityResponse(BaseModel):
+    rarity: str
+    label: str
+    probability: float
+    probability_text: str
+
+
+class ShootingProfileResponse(BaseModel):
+    attributes: list[ShootingProfileAttributeResponse]
+    rarity_distribution: list[ShootingProfileRarityResponse]
+
+
+class PlayerResponse(BaseModel):
+    """Player data response."""
+
     id: int
     username: str
     home_region: str
     current_state: str
     current_location_id: str | None
+    transit_started_at: str | None
+    transit_arrival_at: str | None
     likes: int
     money: int
     camera_id: str | None
@@ -54,13 +81,16 @@ class PlayerResponse(BaseModel):
     battery_current: int
     food_max: int
     food_current: int
-    backpack_capacity_remaining: int
-    backpack_capacity_total: int
+    carry_weight: float
+    carry_capacity: float
+    carry_load_ratio: float
+    food_drain_rate: float
     hard_drive_capacity: int
     hard_drive_used: int
     last_tick_at: str
     next_tick_at: str
     skills: dict[str, dict[str, float]]
+    shooting_profile: ShootingProfileResponse
 
 
 class AuthResponse(BaseModel):

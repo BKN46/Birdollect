@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import { usePlayerStore } from '../stores/playerStore'
+import { connectWebSocket } from '../services/websocket'
 import type { ReactNode } from 'react'
-import { Bird, ThumbsUp, Coins, Camera, MapTrifold, Stack, BookOpen, Backpack, Star, Trophy } from '@phosphor-icons/react'
+import { Bird, ThumbsUp, Coins, Camera, Stack, BookOpen, Backpack, Trophy, Question } from '@phosphor-icons/react'
 import './Layout.css'
 
 interface LayoutProps {
@@ -14,6 +15,7 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const player = usePlayerStore((s) => s.player)
   const isConnected = usePlayerStore((s) => s.isConnected)
+  const reconnectPrompt = usePlayerStore((s) => s.reconnectPrompt)
   const toasts = usePlayerStore((s) => s.toasts)
   const removeToast = usePlayerStore((s) => s.removeToast)
   const [now, setNow] = useState(() => Date.now())
@@ -51,6 +53,13 @@ export default function Layout({ children }: LayoutProps) {
     : isTicking && hasNextTick
       ? `conic-gradient(var(--color-moss) ${progressDegrees}deg, rgba(184, 149, 106, 0.18) ${progressDegrees}deg 360deg)`
       : 'conic-gradient(rgba(184, 149, 106, 0.26) 360deg, rgba(184, 149, 106, 0.18) 0deg)'
+
+  const handleManualReconnect = () => {
+    if (!player) {
+      return
+    }
+    connectWebSocket(player.id, { force: true })
+  }
 
   return (
     <div className="layout">
@@ -100,6 +109,17 @@ export default function Layout({ children }: LayoutProps) {
 
       {/* Main content */}
       <main className="main-content container">
+        {reconnectPrompt && player && (
+          <section className="card connection-alert" role="alert">
+            <div className="connection-alert-copy">
+              <strong>连接已被其他登录接管</strong>
+              <p>{reconnectPrompt}</p>
+            </div>
+            <button type="button" className="btn btn-primary btn-sm" onClick={handleManualReconnect}>
+              手动重连
+            </button>
+          </section>
+        )}
         {children}
       </main>
 
@@ -108,10 +128,6 @@ export default function Layout({ children }: LayoutProps) {
         <NavLink to="/" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <span className="nav-icon"><Camera weight="bold" /></span>
           <span className="nav-label">拍摄</span>
-        </NavLink>
-        <NavLink to="/regions" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <span className="nav-icon"><MapTrifold weight="bold" /></span>
-          <span className="nav-label">地区</span>
         </NavLink>
         <NavLink to="/inventory" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <span className="nav-icon"><Stack weight="bold" /></span>
@@ -125,13 +141,13 @@ export default function Layout({ children }: LayoutProps) {
           <span className="nav-icon"><Backpack weight="bold" /></span>
           <span className="nav-label">装备</span>
         </NavLink>
-        <NavLink to="/skills" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-          <span className="nav-icon"><Star weight="bold" /></span>
-          <span className="nav-label">技能</span>
-        </NavLink>
         <NavLink to="/rankings" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
           <span className="nav-icon"><Trophy weight="bold" /></span>
           <span className="nav-label">排行</span>
+        </NavLink>
+        <NavLink to="/help" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+          <span className="nav-icon"><Question weight="bold" /></span>
+          <span className="nav-label">帮助</span>
         </NavLink>
       </nav>
     </div>

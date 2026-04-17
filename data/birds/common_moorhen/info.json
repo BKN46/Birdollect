@@ -1,0 +1,102 @@
+{
+  "bird_id": "common_moorhen",
+  "bird_name_cn": "黑水鸡",
+  "appearance_summary": "黑水鸡具红色额甲、黄色喙尖、黑灰体色、白色尾下覆羽，以及标志性的黄绿色瓣状蹼足",
+  "key_traits": [
+    "红色额甲前端黄色",
+    "黑褐背羽烟灰腹",
+    "白色尾下覆羽",
+    "黄绿色长脚",
+    "趾具瓣蹼",
+    "鲜红额甲",
+    "黄色喙尖",
+    "黑灰体色",
+    "黄绿色腿脚",
+    "瓣状蹼趾(lobed toes)",
+    "非全蹼也非裸趾",
+    "红额甲黄喙尖",
+    "黑灰体色白尾下",
+    "瓣状蹼结构",
+    "锯齿状趾边缘",
+    "红额甲"
+  ],
+  "prompt_hint": "黑水鸡(Gallinula chloropus)，红色额甲，黄色喙尖，深灰黑色羽毛，腹部灰白，尾下覆羽白色，黄绿色腿脚，趾间具明显瓣状蹼(lobed toes/半蹼)呈锯齿状边缘，正在浅水中低头觅食，水波涟漪，周围有浮萍水草",
+  "behavior_notes": {
+    "foraging": "黑水鸡虽名'鸡'实为秧鸡科涉禽，趾间具瓣状蹼(lobed toes)，呈锯齿状边缘，既非鸭类全蹼也非陆禽裸趾，须清晰表现此半蹼结构以适应沼泽行走与游泳，当前正在低头涉水觅食"
+  },
+  "updated_at": "2026-04-15T15:03:30.891351+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-04-15T14:34:45.725640+00:00",
+      "reporter": "猢狲",
+      "issue_type": "bird_traits",
+      "description": "黑水鸡，没有脚蹼",
+      "behavior_id": "foraging",
+      "template_number": 1,
+      "image_file": "foraging-1.png",
+      "analysis_summary": "玩家描述'没有脚蹼'或图片呈现有误。黑水鸡（Gallinula chloropus）的显著形态特征为趾具瓣蹼（lobed webbing），既非完全无蹼，也非全蹼，此为辨识关键，绘图时必须呈现趾侧瓣状蹼结构",
+      "extracted_traits": [
+        "红色额甲前端黄色",
+        "黑褐背羽烟灰腹",
+        "白色尾下覆羽",
+        "黄绿色长脚",
+        "趾具瓣蹼"
+      ]
+    },
+    {
+      "reported_at": "2026-04-15T15:01:15.255702+00:00",
+      "reporter": "猢狲",
+      "issue_type": "bird_traits",
+      "description": "脚部不应该有蹼，因为是鸡",
+      "behavior_id": "foraging",
+      "template_number": 1,
+      "image_file": "foraging-1.png",
+      "analysis_summary": "玩家误将黑水鸡视为陆禽而否认其蹼状结构，实际上黑水鸡具有瓣蹼(lobed toes)，是适应湿地环境的典型特征，必须纠正为正确的半蹼形态而非完全无蹼",
+      "extracted_traits": [
+        "鲜红额甲",
+        "黄色喙尖",
+        "黑灰体色",
+        "白色尾下覆羽",
+        "黄绿色腿脚",
+        "瓣状蹼趾(lobed toes)",
+        "非全蹼也非裸趾"
+      ]
+    },
+    {
+      "reported_at": "2026-04-15T15:02:43.517069+00:00",
+      "reporter": "猢狲",
+      "issue_type": "bird_traits",
+      "description": "黑水鸡没有脚蹼",
+      "behavior_id": "foraging",
+      "template_number": 1,
+      "image_file": "foraging-1.png",
+      "analysis_summary": "玩家错误地认为黑水鸡没有脚蹼，实际上黑水鸡作为秧鸡科涉禽，趾间具瓣状蹼(lobed toes)，呈锯齿状边缘，既非鸭类全蹼也非陆禽裸趾，此半蹼结构适应沼泽行走与游泳",
+      "extracted_traits": [
+        "红额甲黄喙尖",
+        "黑灰体色白尾下",
+        "黄绿色腿脚",
+        "瓣状蹼结构",
+        "锯齿状趾边缘"
+      ]
+    },
+    {
+      "reported_at": "2026-04-15T15:03:30.891308+00:00",
+      "reporter": "猢狲",
+      "issue_type": "bird_traits",
+      "description": "黑水鸡没有脚蹼",
+      "behavior_id": "foraging",
+      "template_number": 1,
+      "image_file": "foraging-1.png",
+      "analysis_summary": "玩家错误认为黑水鸡无脚蹼，实际上该物种具典型瓣状蹼(lobed toes)，图片已正确呈现此特征，需纠正为半蹼结构而非裸趾或全蹼",
+      "extracted_traits": [
+        "红额甲",
+        "黄喙尖",
+        "黑灰体色",
+        "白色尾下覆羽",
+        "黄绿色腿脚",
+        "瓣状蹼(lobed toes)",
+        "锯齿状趾边缘"
+      ]
+    }
+  ]
+}

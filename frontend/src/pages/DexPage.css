@@ -6,6 +6,35 @@
   gap: var(--space-md);
 }
 
+.dex-tab-bar {
+  display: flex;
+  gap: var(--space-xs);
+  padding: 6px;
+}
+
+.dex-tab-button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-light);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dex-tab-button.active {
+  border-color: rgba(122, 158, 126, 0.24);
+  background: rgba(122, 158, 126, 0.14);
+  color: var(--color-moss-dark);
+}
+
 .dex-tools {
   display: flex;
   flex-direction: column;
@@ -77,7 +106,105 @@
 .dex-progress {
   display: flex;
   align-items: center;
-  gap: var(--space-lg);
+  gap: var(--space-sm);
+}
+
+.dex-achievement-summary {
+  align-items: flex-start;
+}
+
+.dex-achievement-note {
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+}
+
+.dex-achievement-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.dex-achievement-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.dex-achievement-item.is-awarded {
+  border-color: rgba(122, 158, 126, 0.28);
+  background: rgba(240, 247, 240, 0.92);
+}
+
+.dex-achievement-item.is-completed:not(.is-awarded) {
+  background: rgba(242, 236, 220, 0.92);
+}
+
+.dex-achievement-top-row,
+.dex-achievement-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.dex-achievement-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.dex-achievement-desc,
+.dex-achievement-status,
+.dex-achievement-empty {
+  font-size: 0.84rem;
+  color: var(--color-text-light);
+}
+
+.dex-achievement-desc {
+  margin: 4px 0 0;
+}
+
+.dex-achievement-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(184, 149, 106, 0.14);
+  color: var(--color-brown);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dex-achievement-progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: rgba(184, 149, 106, 0.16);
+}
+
+.dex-achievement-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-moss), var(--color-lake));
+}
+
+.dex-achievement-progress-value {
+  min-width: 72px;
+  text-align: right;
+  font-size: 0.78rem;
+  color: var(--color-text-light);
+}
+
+.dex-achievement-status {
+  margin-top: 4px;
+}
+
+.dex-achievement-empty {
+  text-align: center;
+  padding: var(--space-lg);
 }
 
 .progress-circle {
@@ -153,6 +280,14 @@
   gap: var(--space-xs);
 }
 
+.dex-entry-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
 .dex-bird-name {
   font-weight: 600;
   font-size: 0.88rem;
@@ -160,6 +295,36 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.dex-gameplay-rarity-badge {
+  border-radius: var(--radius-full);
+  padding: 1px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--color-text);
+  background: #eadfc6;
+  white-space: nowrap;
+}
+
+.dex-gameplay-rarity-badge.is-common {
+  background: #e9e6d8;
+}
+
+.dex-gameplay-rarity-badge.is-uncommon {
+  background: #dfe9d9;
+}
+
+.dex-gameplay-rarity-badge.is-rare {
+  background: #d9e6ef;
+}
+
+.dex-gameplay-rarity-badge.is-epic {
+  background: #eadff0;
+}
+
+.dex-gameplay-rarity-badge.is-legendary {
+  background: #f2dfc5;
 }
 
 .iucn-badge {
@@ -233,6 +398,7 @@
 .dex-modal-title-row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-sm);
   margin-bottom: 4px;
 }
@@ -242,9 +408,62 @@
   color: var(--color-text);
 }
 
+.report-bird-button,
+.copy-bird-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-cream-dark);
+  border-radius: var(--radius-full);
+  background: var(--color-paper);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.report-bird-button {
+  border-color: #d8c6a7;
+  background: #fbf0df;
+  color: #8b5a3c;
+}
+
+.report-bird-button:disabled,
+.copy-bird-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.report-bird-button:hover,
+.copy-bird-button:hover {
+  background: var(--color-cream);
+}
+
 .dex-modal-subtitle {
   font-size: 0.86rem;
   color: var(--color-text-light);
+}
+
+.dex-modal-taxonomy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+}
+
+.dex-encyclopedia-link {
+  color: var(--color-moss-dark);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.dex-encyclopedia-link:hover {
+  text-decoration: underline;
 }
 
 .dex-close-button {
@@ -447,6 +666,18 @@
 }
 
 @media (max-width: 480px) {
+  .dex-progress,
+  .dex-achievement-top-row,
+  .dex-achievement-progress-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dex-achievement-progress-value {
+    min-width: auto;
+    text-align: left;
+  }
+
   .dex-entry {
     padding: 6px;
   }

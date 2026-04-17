@@ -12,6 +12,7 @@ import DexPage from './pages/DexPage'
 import EquipmentPage from './pages/ShopPage'
 import RankingsPage from './pages/RankingsPage'
 import SkillsPage from './pages/SkillsPage'
+import HelpPage from './pages/HelpPage'
 
 function App() {
   const player = usePlayerStore((s) => s.player)
@@ -22,8 +23,12 @@ function App() {
     const saved = localStorage.getItem('birdollect_session')
     if (saved) {
       try {
-        const session = JSON.parse(saved) as { player: Player }
-        usePlayerStore.getState().setPlayer(session.player)
+        const session = JSON.parse(saved) as { player?: Player | { id?: unknown } }
+        if (!session.player || typeof session.player.id !== 'number') {
+          throw new Error('Invalid session')
+        }
+
+        usePlayerStore.getState().setPlayer(session.player as Player)
         connectWebSocket(session.player.id)
       } catch {
         localStorage.removeItem('birdollect_session')
@@ -45,6 +50,7 @@ function App() {
         <Route path="/equipment" element={<EquipmentPage />} />
         <Route path="/skills" element={<SkillsPage />} />
         <Route path="/rankings" element={<RankingsPage />} />
+        <Route path="/help" element={<HelpPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>

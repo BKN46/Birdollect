@@ -1,7 +1,41 @@
 /** Zustand store for player state management */
 
 import { create } from 'zustand'
-import type { Player, TickResultData, CardStack, DexData, ShopCategoryData, Toast } from '../types'
+import { createClientId } from '../types'
+import type { Player, ShootingProfile, TickResultData, CardStack, DexData, ShopCategoryData, Toast } from '../types'
+
+const SESSION_STORAGE_KEY = 'birdollect_session'
+
+type PlayerWithOptionalShootingProfile = Omit<Player, 'shooting_profile'> & {
+  shooting_profile?: Partial<ShootingProfile>
+}
+
+function normalizePlayer(player: PlayerWithOptionalShootingProfile): Player {
+  const shootingProfile = player.shooting_profile
+
+  return {
+    ...player,
+    shooting_profile: {
+      attributes: Array.isArray(shootingProfile?.attributes) ? shootingProfile.attributes : [],
+      rarity_distribution: Array.isArray(shootingProfile?.rarity_distribution)
+        ? shootingProfile.rarity_distribution
+        : [],
+    },
+  }
+}
+
+function persistPlayerSession(player: Player | null): void {
+  if (typeof window === 'undefined') {
+    return
+  }
+
+  if (!player) {
+    window.localStorage.removeItem(SESSION_STORAGE_KEY)
+    return
+  }
+
+  window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ player }))
+}
 
 interface PlayerState {
   player: Player | null
@@ -13,6 +47,7 @@ interface PlayerState {
   shopCategories: ShopCategoryData[]
   shopLoaded: boolean
   isConnected: boolean
+  reconnectPrompt: string | null
   toasts: Toast[]
 
   setPlayer: (player: Player | null) => void
@@ -25,13 +60,16 @@ interface PlayerState {
   invalidateInventoryCache: () => void
   invalidateDexCache: () => void
   invalidateShopCache: () => void
+  setReconnectPrompt: (message: string | null) => void
   updateCardArt: (assetKey: string, imageUrl: string) => void
+  updateCardLock: (stackId: number, isLocked: boolean) => void
+  updateCardStory: (stackId: number, captureStory: string, captureStoryStatus: CardStack['capture_story_status']) => void
   updateEquipmentArt: (equipmentId: string, imageUrl: string) => void
   addToast: (message: string, type?: Toast['type']) => void
   removeToast: (id: string) => void
 }
 
-export const usePlayerStore = create<PlayerState>((set) => ({
+export const usePlayerStore = create<PlayerState>((set, get) => ({
   player: null,
   recentTicks: [],
   cardStacks: [],
@@ -41,32 +79,43 @@ export const usePlayerStore = create<PlayerState>((set) => ({
   shopCategories: [],
   shopLoaded: false,
   isConnected: false,
+  reconnectPrompt: null,
   toasts: [],
 
-  setPlayer: (player) =>
-    set((state) => {
-      const previousPlayerId = state.player?.id ?? null
-      const nextPlayerId = player?.id ?? null
-      if (previousPlayerId === nextPlayerId) {
-        return { player }
-      }
+  setPlayer: (player) => {
+    const normalizedPlayer = player ? normalizePlayer(player as PlayerWithOptionalShootingProfile) : null
+    const previousPlayerId = get().player?.id ?? null
+    const nextPlayerId = normalizedPlayer?.id ?? null
 
-      return {
-        player,
-        recentTicks: [],
-        cardStacks: [],
-        inventoryLoaded: false,
-        dexData: null,
-        dexLoaded: false,
-        shopCategories: [],
-        shopLoaded: false,
-      }
-    }),
+    persistPlayerSession(normalizedPlayer)
 
-  updatePlayer: (updates) =>
-    set((state) => ({
-      player: state.player ? { ...state.player, ...updates } : null,
-    })),
+    if (previousPlayerId === nextPlayerId) {
+      set({ player: normalizedPlayer })
+      return
+    }
+
+    set({
+      player: normalizedPlayer,
+      recentTicks: [],
+      cardStacks: [],
+      inventoryLoaded: false,
+      dexData: null,
+      dexLoaded: false,
+      shopCategories: [],
+      shopLoaded: false,
+      reconnectPrompt: null,
+    })
+  },
+
+  updatePlayer: (updates) => {
+    const currentPlayer = get().player
+    const nextPlayer = currentPlayer
+      ? normalizePlayer({ ...currentPlayer, ...updates } as PlayerWithOptionalShootingProfile)
+      : null
+
+    persistPlayerSession(nextPlayer)
+    set({ player: nextPlayer })
+  },
 
   addTickResult: (tick) =>
     set((state) => ({
@@ -88,6 +137,8 @@ export const usePlayerStore = create<PlayerState>((set) => ({
   invalidateDexCache: () => set({ dexLoaded: false }),
 
   invalidateShopCache: () => set({ shopLoaded: false }),
+
+  setReconnectPrompt: (message) => set({ reconnectPrompt: message }),
 
   updateCardArt: (assetKey, imageUrl) =>
     set((state) => ({
@@ -118,6 +169,24 @@ export const usePlayerStore = create<PlayerState>((set) => ({
         : null,
     })),
 
+  updateCardLock: (stackId, isLocked) =>
+    set((state) => ({
+      cardStacks: state.cardStacks.map((stack) => (
+        stack.id === stackId
+          ? { ...stack, is_locked: isLocked }
+          : stack
+      )),
+    })),
+
+  updateCardStory: (stackId, captureStory, captureStoryStatus) =>
+    set((state) => ({
+      cardStacks: state.cardStacks.map((stack) => (
+        stack.id === stackId
+          ? { ...stack, capture_story: captureStory, capture_story_status: captureStoryStatus }
+          : stack
+      )),
+    })),
+
   updateEquipmentArt: (equipmentId, imageUrl) =>
     set((state) => ({
       shopCategories: state.shopCategories.map((category) => ({
@@ -131,7 +200,7 @@ export const usePlayerStore = create<PlayerState>((set) => ({
     })),
 
   addToast: (message, type = 'info') => {
-    const id = crypto.randomUUID()
+    const id = createClientId()
     set((state) => ({
       toasts: [...state.toasts, { id, message, type }],
     }))

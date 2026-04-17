@@ -14,7 +14,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: var(--space-md);
+  margin-bottom: var(--space-sm);
 }
 
 .status-state {
@@ -30,11 +30,63 @@
   border-radius: var(--radius-full);
 }
 
+.travel-progress-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--space-md);
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255, 248, 231, 0.96), rgba(245, 240, 224, 0.9));
+  border: 1px solid rgba(184, 149, 106, 0.26);
+}
+
+.travel-progress-meta,
+.travel-progress-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-size: 0.82rem;
+}
+
+.travel-progress-label {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.travel-progress-arrival,
+.travel-progress-footer {
+  color: var(--color-text-light);
+}
+
+.travel-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: rgba(184, 149, 106, 0.18);
+}
+
+.travel-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 0.8s ease;
+}
+
+.travel-progress-fill.traveling {
+  background: linear-gradient(90deg, var(--color-lake), var(--color-moss));
+}
+
+.travel-progress-fill.returning {
+  background: linear-gradient(90deg, var(--color-brown), #d6a264);
+}
+
 .status-supplies {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-md);
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
 }
 
 .supply-bar {
@@ -66,13 +118,25 @@
 .supply-fill.battery { background: #66BB6A; }
 .supply-fill.food { background: #FFA726; }
 .supply-fill.storage { background: var(--color-lake); }
+.supply-fill.carry { background: linear-gradient(90deg, var(--color-brown), #d6a264); }
 
 .supply-value {
   font-size: 0.75rem;
   color: var(--color-text-light);
-  width: 60px;
+  width: 110px;
   text-align: right;
   flex-shrink: 0;
+}
+
+.load-status {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-text-light);
+  text-align: center;
+}
+
+.load-status.stressed {
+  color: var(--color-brown);
 }
 
 .home-nearby-hint {
@@ -87,8 +151,200 @@
   gap: var(--space-sm);
 }
 
+.status-actions-home {
+  flex-direction: column;
+}
+
 .status-actions .btn {
   flex: 1;
+}
+
+.daily-bird-card,
+.achievements-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.daily-bird-header,
+.achievements-header,
+.achievement-top-row,
+.achievement-progress-row,
+.achievement-status-row,
+.daily-bird-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.daily-bird-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 80px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-moss);
+  text-transform: uppercase;
+}
+
+.daily-bird-name,
+.achievements-title {
+  margin: 4px 0 0;
+  font-size: 1.05rem;
+  font-family: var(--font-display);
+}
+
+.daily-bird-subtitle,
+.daily-bird-hint,
+.achievement-desc,
+.achievement-status-row {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--color-text-light);
+}
+
+.daily-bird-reward,
+.achievement-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(184, 149, 106, 0.14);
+  color: var(--color-brown);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.daily-bird-reward.is-claimed {
+  background: rgba(122, 158, 126, 0.16);
+  color: var(--color-moss);
+}
+
+.daily-bird-meta {
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+}
+
+.daily-bird-terrain-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.daily-bird-terrain-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-light);
+}
+
+.daily-bird-terrain-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.daily-bird-terrain-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(122, 158, 126, 0.12);
+  color: var(--color-moss-dark);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.daily-bird-starter-locations {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--color-text-light);
+}
+
+.daily-bird-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.daily-bird-status.is-claimed {
+  color: var(--color-moss);
+  font-weight: 600;
+}
+
+.daily-bird-link {
+  align-self: flex-start;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-lake);
+  text-decoration: none;
+}
+
+.daily-bird-link:hover {
+  text-decoration: underline;
+}
+
+.achievement-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.achievement-item {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 248, 231, 0.7);
+  border: 1px solid rgba(184, 149, 106, 0.16);
+}
+
+.achievement-item.is-awarded {
+  background: rgba(240, 247, 240, 0.9);
+  border-color: rgba(122, 158, 126, 0.28);
+}
+
+.achievement-item.is-completed:not(.is-awarded) {
+  background: rgba(242, 236, 220, 0.9);
+}
+
+.achievement-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.achievement-progress-row {
+  margin-top: 10px;
+}
+
+.achievement-progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  background: rgba(184, 149, 106, 0.16);
+}
+
+.achievement-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-moss), var(--color-lake));
+}
+
+.achievement-progress-value {
+  min-width: 72px;
+  text-align: right;
+  font-size: 0.78rem;
+  color: var(--color-text-light);
+}
+
+.achievement-status-row {
+  margin-top: 10px;
+  justify-content: flex-start;
 }
 
 /* Equipment */
@@ -206,3 +462,18 @@
 
 .reward-likes { color: var(--color-lake); }
 .reward-money { color: var(--color-brown); }
+
+@media (max-width: 640px) {
+  .daily-bird-header,
+  .achievements-header,
+  .achievement-top-row,
+  .achievement-progress-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .achievement-progress-value {
+    min-width: auto;
+    text-align: left;
+  }
+}

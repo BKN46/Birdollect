@@ -1,0 +1,34 @@
+{
+  "bird_id": "watercock",
+  "bird_name_cn": "董鸡",
+  "appearance_summary": "图中董鸡的红色额甲错误地位于喉部，应修正至前额位置。",
+  "key_traits": [
+    "红色额甲位于前额呈盾牌状",
+    "额甲覆盖喙基部上方",
+    "喉部无红色垂片",
+    "黄褐色体羽具黑褐色条纹"
+  ],
+  "prompt_hint": "雄性董鸡，前额具鲜红色额甲（frontal shield），呈扁平盾牌状紧密覆盖于喙基部上方，非喉部垂片，黄褐色上体具黑褐色细条纹，下体较淡，黄绿色长腿，求偶时翅膀半展",
+  "behavior_notes": {
+    "courtship": "求偶时雄性站立，颈部伸直以展示前额红色额甲，翅膀半开或高举，身体姿态挺拔"
+  },
+  "updated_at": "2026-04-16T07:35:51.820643+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-04-16T07:35:51.820597+00:00",
+      "reporter": "syfg",
+      "issue_type": "bird_traits",
+      "description": "鸡冠位置不正确",
+      "behavior_id": "courtship",
+      "template_number": 1,
+      "image_file": "courtship-1.png",
+      "analysis_summary": "经确认玩家报告属实，图中将董鸡特有的红色额甲（frontal shield）错误地绘制在喉部位置（类似公鸡肉垂），而董鸡的红色肉质额甲应位于前额，呈扁平盾牌状覆盖于喙基上方，喉部不应有红色垂片。",
+      "extracted_traits": [
+        "红色额甲位于前额呈盾牌状",
+        "额甲覆盖喙基部上方",
+        "喉部无红色垂片",
+        "黄褐色体羽具黑褐色条纹"
+      ]
+    }
+  ]
+}

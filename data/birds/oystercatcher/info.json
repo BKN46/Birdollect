@@ -1,0 +1,36 @@
+{
+  "bird_id": "oystercatcher",
+  "bird_name_cn": "蛎鹬",
+  "appearance_summary": "欧亚蛎鹬典型特征为黑白对比羽色，具鲜红色长直喙与橙红色腿脚，眼呈红色，飞行时翼下可见白色区块。",
+  "key_traits": [
+    "橙红色长直喙",
+    "橙红色腿脚与双爪",
+    "黑白分明羽色",
+    "红色虹膜",
+    "飞行时脚向后伸直"
+  ],
+  "prompt_hint": "欧亚蛎鹬飞行姿态，黑色头背与初级飞羽，白色胸腹与尾下覆羽，鲜红色长而直的喙，橙红色双腿与脚爪向后伸直并拢，红色眼睛，翼下具明显白色后缘",
+  "behavior_notes": {
+    "flying": "双爪应呈现鲜明的橙红色（橙红至粉红色），而非深色或黑色，飞行时双腿伸直向后与身体平行"
+  },
+  "updated_at": "2026-04-16T16:39:09.778158+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-04-16T16:39:09.778105+00:00",
+      "reporter": "猢狲",
+      "issue_type": "bird_traits",
+      "description": "双爪应该是橙红色",
+      "behavior_id": "flying",
+      "template_number": 2,
+      "image_file": "flying-2.png",
+      "analysis_summary": "玩家指正正确。蛎鹬（Haematopus ostralegus）的鉴别特征包括橙红色的喙与腿脚（tarsi and toes），当前图片中双爪颜色明显错误，应修正为橙红色。",
+      "extracted_traits": [
+        "橙红色长直喙",
+        "橙红色腿脚与双爪",
+        "黑白分明羽色",
+        "红色虹膜",
+        "飞行时脚向后伸直"
+      ]
+    }
+  ]
+}

@@ -75,6 +75,15 @@
         "travel_minutes": 180,
         "scene_tags": ["understory", "shrub", "morning"],
         "unlock_requirements": {"scouting_level": 15}
+      },
+      {
+        "id": "nc_village",
+        "name": "Northern Village",
+        "name_cn": "华北农田",
+        "location_type": "village",
+        "travel_minutes": 120,
+        "scene_tags": ["open_sky", "morning"],
+        "unlock_requirements": {"scouting_level": 10}
       }
     ]
   },
@@ -110,6 +119,15 @@
         "travel_minutes": 150,
         "scene_tags": ["understory", "shrub"],
         "unlock_requirements": {"scouting_level": 15}
+      },
+      {
+        "id": "cc_village",
+        "name": "Mountain Village",
+        "name_cn": "山脚村落",
+        "location_type": "village",
+        "travel_minutes": 90,
+        "scene_tags": ["open_sky", "waterside", "morning"],
+        "unlock_requirements": {"scouting_level": 5}
       }
     ]
   },

@@ -74,9 +74,9 @@
     "xp_curve_base": 100,
     "xp_curve_exponent": 1.5,
     "unlocks": {
-      "10": "Backpack capacity +20%",
-      "25": "Backpack capacity +50%",
-      "40": "Backpack capacity +100%"
+      "10": "Carry capacity +20%",
+      "25": "Carry capacity +50%",
+      "40": "Carry capacity +100%"
     }
   },
   {

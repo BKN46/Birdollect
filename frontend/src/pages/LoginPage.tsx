@@ -29,7 +29,6 @@ export default function LoginPage() {
         : await api.login(username, password)
 
       setPlayer(res.player)
-      localStorage.setItem('birdollect_session', JSON.stringify({ player: res.player }))
       connectWebSocket(res.player.id)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'An error occurred')

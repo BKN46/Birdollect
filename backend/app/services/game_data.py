@@ -5,11 +5,14 @@ typed access to bird species, regions, behaviors, equipment, etc.
 """
 
 import json
+import logging
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from app.config import get_settings
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -32,6 +35,12 @@ class BirdSpecies:
     name_cn: str
     name_en: str
     scientific_name: str
+    taxonomy_order: str
+    taxonomy_order_cn: str
+    taxonomy_family: str
+    taxonomy_family_cn: str
+    taxonomy_genus: str
+    encyclopedia_url: str
     regions: list[str]
     locations: list[str]
     iucn_level: str  # LC, NT, VU, EN, CR
@@ -43,6 +52,35 @@ class BirdSpecies:
     group_capable: bool
     base_like_value: int
     base_money_value: int
+
+
+@dataclass(frozen=True)
+class BirdInfoReport:
+    """Persisted player report summary used to refine future art prompts."""
+
+    reported_at: str
+    reporter: str
+    issue_type: str
+    description: str
+    behavior_id: str
+    template_number: int
+    image_file: str
+    analysis_summary: str
+    extracted_traits: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class BirdInfo:
+    """Optional per-bird prompt guidance derived from player reports."""
+
+    bird_id: str
+    bird_name_cn: str
+    appearance_summary: str = ""
+    key_traits: list[str] = field(default_factory=list)
+    prompt_hint: str = ""
+    behavior_notes: dict[str, str] = field(default_factory=dict)
+    updated_at: str = ""
+    reports: list[BirdInfoReport] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -119,11 +157,23 @@ class ShopCategory:
     items: list[str]
 
 
+@dataclass(frozen=True)
+class AchievementDefinition:
+    """Static achievement definition loaded from JSON."""
+
+    id: str
+    name_cn: str
+    description: str
+    reward_money: int
+    requirement: dict[str, Any] = field(default_factory=dict)
+
+
 class GameData:
     """Central access point for all static game data."""
 
     def __init__(self) -> None:
         self.birds: dict[str, BirdSpecies] = {}
+        self.bird_info: dict[str, BirdInfo] = {}
         self.behaviors: dict[str, BirdBehavior] = {}
         self.regions: dict[str, Region] = {}
         self.locations: dict[str, Location] = {}
@@ -131,6 +181,7 @@ class GameData:
         self.card_rarities: dict[str, CardRarity] = {}
         self.skills: dict[str, SkillDefinition] = {}
         self.shop_categories: dict[str, ShopCategory] = {}
+        self.achievements: dict[str, AchievementDefinition] = {}
 
     def load_all(self) -> None:
         """Load all static data from JSON files."""
@@ -142,6 +193,8 @@ class GameData:
         self._load_card_rarities(data_dir / "card_rarities.json")
         self._load_skills(data_dir / "skills.json")
         self._load_shop(data_dir / "shop.json")
+        self._load_achievements(data_dir / "achievements.json")
+        self._load_bird_info(data_dir / "birds")
 
     def _load_json(self, path: Path) -> Any:
         """Load and parse a JSON file."""
@@ -169,6 +222,12 @@ class GameData:
                 name_cn=item["name_cn"],
                 name_en=item["name_en"],
                 scientific_name=item["scientific_name"],
+                taxonomy_order=item.get("taxonomy_order", ""),
+                taxonomy_order_cn=item.get("taxonomy_order_cn", ""),
+                taxonomy_family=item.get("taxonomy_family", ""),
+                taxonomy_family_cn=item.get("taxonomy_family_cn", ""),
+                taxonomy_genus=item.get("taxonomy_genus", ""),
+                encyclopedia_url=item.get("encyclopedia_url", ""),
                 regions=item["regions"],
                 locations=item.get("locations", []),
                 iucn_level=item["iucn_level"],
@@ -182,6 +241,66 @@ class GameData:
                 base_money_value=item["base_money_value"],
             )
             self.birds[bird.id] = bird
+
+    def _parse_bird_info(self, bird_id: str, raw: dict[str, Any]) -> BirdInfo:
+        reports = [
+            BirdInfoReport(
+                reported_at=str(item.get("reported_at", "")),
+                reporter=str(item.get("reporter", "")),
+                issue_type=str(item.get("issue_type", "")),
+                description=str(item.get("description", "")),
+                behavior_id=str(item.get("behavior_id", "")),
+                template_number=int(item.get("template_number", 0)),
+                image_file=str(item.get("image_file", "")),
+                analysis_summary=str(item.get("analysis_summary", "")),
+                extracted_traits=[
+                    value for value in item.get("extracted_traits", []) if isinstance(value, str)
+                ],
+            )
+            for item in raw.get("reports", [])
+            if isinstance(item, dict)
+        ]
+        return BirdInfo(
+            bird_id=bird_id,
+            bird_name_cn=str(raw.get("bird_name_cn", self.birds.get(bird_id).name_cn if bird_id in self.birds else bird_id)),
+            appearance_summary=str(raw.get("appearance_summary", "")),
+            key_traits=[value for value in raw.get("key_traits", []) if isinstance(value, str)],
+            prompt_hint=str(raw.get("prompt_hint", "")),
+            behavior_notes={
+                key: value
+                for key, value in raw.get("behavior_notes", {}).items()
+                if isinstance(key, str) and isinstance(value, str)
+            },
+            updated_at=str(raw.get("updated_at", "")),
+            reports=reports,
+        )
+
+    def _load_bird_info(self, birds_dir: Path) -> None:
+        self.bird_info = {}
+        for bird_id in self.birds:
+            info_path = birds_dir / bird_id / "info.json"
+            if not info_path.is_file():
+                continue
+            try:
+                raw = self._load_json(info_path)
+                if isinstance(raw, dict):
+                    self.bird_info[bird_id] = self._parse_bird_info(bird_id, raw)
+            except Exception:
+                logger.exception("Failed to load bird info: %s", info_path)
+
+    def reload_bird_info(self, bird_id: str) -> BirdInfo | None:
+        """Reload one bird's optional prompt-guidance file from disk."""
+        info_path = get_settings().data_dir / "birds" / bird_id / "info.json"
+        if not info_path.is_file():
+            self.bird_info.pop(bird_id, None)
+            return None
+
+        raw = self._load_json(info_path)
+        if not isinstance(raw, dict):
+            raise ValueError(f"Invalid bird info payload for {bird_id}")
+        parsed = self._parse_bird_info(bird_id, raw)
+        self.bird_info[bird_id] = parsed
+        return parsed
 
     def _load_regions(self, path: Path) -> None:
         raw: list[dict[str, Any]] = self._load_json(path)
@@ -262,6 +381,18 @@ class GameData:
                 items=item.get("items", []),
             )
             self.shop_categories[category.id] = category
+
+    def _load_achievements(self, path: Path) -> None:
+        raw: list[dict[str, Any]] = self._load_json(path)
+        for item in raw:
+            achievement = AchievementDefinition(
+                id=item["id"],
+                name_cn=item["name_cn"],
+                description=item.get("description", ""),
+                reward_money=int(item.get("reward_money", 0)),
+                requirement=item.get("requirement", {}),
+            )
+            self.achievements[achievement.id] = achievement
 
 
 # Singleton instance

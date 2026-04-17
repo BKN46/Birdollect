@@ -1,0 +1,38 @@
+{
+  "bird_id": "red_billed_leiothrix",
+  "bird_name_cn": "红嘴相思鸟",
+  "appearance_summary": "红嘴相思鸟具有显著的红色喙，橄榄绿色上体，黄色至橙黄色的喉与胸部，以及翅膀上的白色翼斑",
+  "key_traits": [
+    "红色喙",
+    "橄榄绿色上体",
+    "黄色喉部",
+    "橙黄色胸部",
+    "翅膀白色翼斑",
+    "黑色脚爪"
+  ],
+  "prompt_hint": "红嘴相思鸟，红色尖喙，橄榄绿色背部，黄色喉部过渡至橙黄色胸部，翅膀具明显白色斑纹，黑色脚爪抓握枝条，侧视姿态",
+  "behavior_notes": {
+    "preening": "梳羽动作时应显露抓握支撑物的黑色脚爪，当前绘图遗漏脚部结构"
+  },
+  "updated_at": "2026-04-17T00:13:50.065614+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-04-17T00:13:50.065577+00:00",
+      "reporter": "qq295876424",
+      "issue_type": "bird_traits",
+      "description": "没有脚",
+      "behavior_id": "preening",
+      "template_number": 3,
+      "image_file": "preening-3.png",
+      "analysis_summary": "玩家报告正确，绘图缺失红嘴相思鸟应有的黑色脚爪，需补充脚部以符合鸟类形态特征",
+      "extracted_traits": [
+        "红色喙",
+        "橄榄绿色上体",
+        "黄色喉部",
+        "橙黄色胸部",
+        "翅膀白色翼斑",
+        "黑色脚爪"
+      ]
+    }
+  ]
+}

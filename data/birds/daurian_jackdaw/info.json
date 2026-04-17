@@ -1,0 +1,34 @@
+{
+  "bird_id": "daurian_jackdaw",
+  "bird_name_cn": "达乌里寒鸦",
+  "appearance_summary": "达乌里寒鸦为中小型黑色鸦类，体羽具紫蓝色金属光泽，后颈具显著灰白色半圆形领环，虹膜呈珍珠白色或淡灰色",
+  "key_traits": [
+    "全身黑色带紫蓝金属光泽",
+    "后颈灰白色领环",
+    "珍珠白色眼睛",
+    "体型较家鸦小巧"
+  ],
+  "prompt_hint": "一只达乌里寒鸦停栖于树枝上，全身羽毛黑色并带有紫蓝色金属光泽，后颈部有一圈明显的灰白色领环，眼睛呈珍珠白色，体型小巧结实，姿态警觉",
+  "behavior_notes": {
+    "perching": "停栖时身体呈直立姿态，尾羽略向下垂，脚爪紧握树枝"
+  },
+  "updated_at": "2026-04-17T14:13:40.116104+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-04-17T14:13:40.116075+00:00",
+      "reporter": "BKN",
+      "issue_type": "quality",
+      "description": "图片整个都是黑的",
+      "behavior_id": "perching",
+      "template_number": 1,
+      "image_file": "perching-1.png",
+      "analysis_summary": "图片全黑无法辨识任何鸟类形态特征，依据达乌里寒鸦物种标准形态与停栖动作提供绘图参考",
+      "extracted_traits": [
+        "全身黑色带紫蓝金属光泽",
+        "后颈灰白色领环",
+        "珍珠白色眼睛",
+        "体型较家鸦小巧"
+      ]
+    }
+  ]
+}

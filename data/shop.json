@@ -2,31 +2,76 @@
   {
     "id": "shop_camera",
     "name": "Camera Shop",
-    "name_cn": "相机商店",
-    "items": ["cellphone_premium", "camera_starter", "camera_mid", "camera_pro"]
+    "name_cn": "相机",
+    "items": [
+      "cellphone_premium",
+      "camera_jifu_birdie_mini",
+      "camera_starter",
+      "camera_mikon_m200",
+      "camera_kanon_k30",
+      "camera_mid",
+      "camera_thony_t6900",
+      "camera_jifu_vista_s5",
+      "camera_mikon_z400",
+      "camera_kanon_k80",
+      "camera_pro",
+      "camera_thony_t9x",
+      "camera_mikon_r7_wild",
+      "camera_basselhald_h90"
+    ]
   },
   {
     "id": "shop_lens",
     "name": "Lens Shop",
-    "name_cn": "镜头商店",
-    "items": ["lens_starter", "lens_tele_200", "lens_tele_400", "lens_tele_600"]
+    "name_cn": "镜头",
+    "items": [
+      "lens_starter",
+      "lens_jifu_55_210",
+      "lens_mikon_70_300",
+      "lens_tele_200",
+      "lens_thony_70_350",
+      "lens_jifu_150_500",
+      "lens_tele_400",
+      "lens_mikon_200_500_sport",
+      "lens_kanon_100_500_l",
+      "lens_basselhald_400_prime",
+      "lens_tele_600",
+      "lens_mikon_180_600",
+      "lens_kanon_600_prime",
+      "lens_basselhald_800_prime"
+    ]
   },
   {
     "id": "shop_clothing",
     "name": "Clothing Shop",
-    "name_cn": "服装商店",
-    "items": ["clothing_starter", "clothing_camo", "clothing_ghillie"]
+    "name_cn": "服装",
+    "items": [
+      "clothing_starter",
+      "clothing_camo",
+      "clothing_reed_runner",
+      "clothing_ghillie",
+      "clothing_forest_whisper",
+      "clothing_glacier_hide"
+    ]
   },
   {
     "id": "shop_backpack",
     "name": "Backpack Shop",
-    "name_cn": "背包商店",
-    "items": ["backpack_starter", "backpack_field_kit", "backpack_expedition", "backpack_mountain_frame"]
+    "name_cn": "背包",
+    "items": [
+      "backpack_starter",
+      "backpack_hide_satchel",
+      "backpack_field_kit",
+      "backpack_expedition",
+      "backpack_marsh_pack",
+      "backpack_mountain_frame",
+      "backpack_basecamp_70"
+    ]
   },
   {
     "id": "shop_supplies",
     "name": "Supply Shop",
-    "name_cn": "补给商店",
+    "name_cn": "补给",
     "items": [
       "storage_card_1gb",
       "storage_card_2gb",
@@ -44,7 +89,7 @@
   {
     "id": "shop_hard_drive",
     "name": "Storage Shop",
-    "name_cn": "硬盘商店",
+    "name_cn": "硬盘",
     "items": [
       "hard_drive_16gb",
       "hard_drive_32gb",

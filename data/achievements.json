@@ -1,0 +1,403 @@
+[
+  {
+    "id": "capture_first_card",
+    "name_cn": "第一次快门",
+    "description": "拍到第一张鸟类卡片。",
+    "reward_money": 10,
+    "requirement": {"type": "captured_cards_total", "target": 1}
+  },
+  {
+    "id": "capture_5_cards",
+    "name_cn": "开始有片了",
+    "description": "累计拍到 5 张鸟类卡片。",
+    "reward_money": 18,
+    "requirement": {"type": "captured_cards_total", "target": 5}
+  },
+  {
+    "id": "capture_10_cards",
+    "name_cn": "连续出片",
+    "description": "累计拍到 10 张鸟类卡片。",
+    "reward_money": 30,
+    "requirement": {"type": "captured_cards_total", "target": 10}
+  },
+  {
+    "id": "capture_25_cards",
+    "name_cn": "快门热身完成",
+    "description": "累计拍到 25 张鸟类卡片。",
+    "reward_money": 60,
+    "requirement": {"type": "captured_cards_total", "target": 25}
+  },
+  {
+    "id": "capture_50_cards",
+    "name_cn": "开始稳定出片",
+    "description": "累计拍到 50 张鸟类卡片。",
+    "reward_money": 90,
+    "requirement": {"type": "captured_cards_total", "target": 50}
+  },
+  {
+    "id": "capture_100_cards",
+    "name_cn": "拍摄手感上来了",
+    "description": "累计拍到 100 张鸟类卡片。",
+    "reward_money": 120,
+    "requirement": {"type": "captured_cards_total", "target": 100}
+  },
+  {
+    "id": "capture_250_cards",
+    "name_cn": "熟练挂机者",
+    "description": "累计拍到 250 张鸟类卡片。",
+    "reward_money": 260,
+    "requirement": {"type": "captured_cards_total", "target": 250}
+  },
+  {
+    "id": "capture_500_cards",
+    "name_cn": "存储卡杀手",
+    "description": "累计拍到 500 张鸟类卡片。",
+    "reward_money": 650,
+    "requirement": {"type": "captured_cards_total", "target": 500}
+  },
+  {
+    "id": "capture_1000_cards",
+    "name_cn": "连拍不停",
+    "description": "累计拍到 1000 张鸟类卡片。",
+    "reward_money": 900,
+    "requirement": {"type": "captured_cards_total", "target": 1000}
+  },
+  {
+    "id": "capture_2000_cards",
+    "name_cn": "鸟片成山",
+    "description": "累计拍到 2000 张鸟类卡片。",
+    "reward_money": 1200,
+    "requirement": {"type": "captured_cards_total", "target": 2000}
+  },
+  {
+    "id": "capture_5000_cards",
+    "name_cn": "全天候快门",
+    "description": "累计拍到 5000 张鸟类卡片。",
+    "reward_money": 1650,
+    "requirement": {"type": "captured_cards_total", "target": 5000}
+  },
+  {
+    "id": "capture_10000_cards",
+    "name_cn": "堆栈大师",
+    "description": "累计拍到 10000 张鸟类卡片。",
+    "reward_money": 2000,
+    "requirement": {"type": "captured_cards_total", "target": 10000}
+  },
+  {
+    "id": "discover_5_species",
+    "name_cn": "刚入门的观鸟人",
+    "description": "拍摄到 5 种不同的鸟。",
+    "reward_money": 25,
+    "requirement": {"type": "distinct_birds_total", "target": 5}
+  },
+  {
+    "id": "discover_10_species",
+    "name_cn": "新手观鸟人",
+    "description": "拍摄到 10 种不同的鸟。",
+    "reward_money": 50,
+    "requirement": {"type": "distinct_birds_total", "target": 10}
+  },
+  {
+    "id": "discover_25_species",
+    "name_cn": "小型图鉴",
+    "description": "拍摄到 25 种不同的鸟。",
+    "reward_money": 120,
+    "requirement": {"type": "distinct_birds_total", "target": 25}
+  },
+  {
+    "id": "discover_50_species",
+    "name_cn": "野外小图鉴",
+    "description": "拍摄到 50 种不同的鸟。",
+    "reward_money": 260,
+    "requirement": {"type": "distinct_birds_total", "target": 50}
+  },
+  {
+    "id": "discover_75_species",
+    "name_cn": "半册鸟谱",
+    "description": "拍摄到 75 种不同的鸟。",
+    "reward_money": 420,
+    "requirement": {"type": "distinct_birds_total", "target": 75}
+  },
+  {
+    "id": "discover_100_species",
+    "name_cn": "百鸟识君",
+    "description": "拍摄到 100 种不同的鸟。",
+    "reward_money": 1000,
+    "requirement": {"type": "distinct_birds_total", "target": 100}
+  },
+  {
+    "id": "discover_125_species",
+    "name_cn": "走遍湿地林地",
+    "description": "拍摄到 125 种不同的鸟。",
+    "reward_money": 1150,
+    "requirement": {"type": "distinct_birds_total", "target": 125}
+  },
+  {
+    "id": "discover_150_species",
+    "name_cn": "图鉴进修中",
+    "description": "拍摄到 150 种不同的鸟。",
+    "reward_money": 1350,
+    "requirement": {"type": "distinct_birds_total", "target": 150}
+  },
+  {
+    "id": "discover_175_species",
+    "name_cn": "行脚观鸟人",
+    "description": "拍摄到 175 种不同的鸟。",
+    "reward_money": 1550,
+    "requirement": {"type": "distinct_birds_total", "target": 175}
+  },
+  {
+    "id": "discover_200_species",
+    "name_cn": "大图鉴收藏家",
+    "description": "拍摄到 200 种不同的鸟。",
+    "reward_money": 1800,
+    "requirement": {"type": "distinct_birds_total", "target": 200}
+  },
+  {
+    "id": "discover_all_species",
+    "name_cn": "鸟谱全收集",
+    "description": "拍摄到全部 230 种鸟类。",
+    "reward_money": 2000,
+    "requirement": {"type": "distinct_birds_total", "target": 230}
+  },
+  {
+    "id": "first_travel_arrival",
+    "name_cn": "第一次远行",
+    "description": "第一次成功抵达家附近以外的拍摄地点。",
+    "reward_money": 35,
+    "requirement": {"type": "travel_arrivals_total", "target": 1}
+  },
+  {
+    "id": "first_cross_region_arrival",
+    "name_cn": "跨区出发",
+    "description": "第一次成功抵达其他地区的拍摄地点。",
+    "reward_money": 120,
+    "requirement": {"type": "cross_region_arrivals_total", "target": 1}
+  },
+  {
+    "id": "first_completed_behavior_species",
+    "name_cn": "把这只鸟看全了",
+    "description": "第一次收集到任意一种鸟类的全部动作。",
+    "reward_money": 180,
+    "requirement": {"type": "completed_behavior_species_total", "target": 1}
+  },
+  {
+    "id": "first_rare_card",
+    "name_cn": "第一张稀有卡",
+    "description": "拍到第一张银牌或更高稀有度的卡片。",
+    "reward_money": 90,
+    "requirement": {
+      "type": "card_rarity_unlocked",
+      "rarities": ["silver", "gold", "competition", "collection"],
+      "target": 1
+    }
+  },
+  {
+    "id": "first_gold_card",
+    "name_cn": "金边瞬间",
+    "description": "拍到第一张金牌或更高稀有度的卡片。",
+    "reward_money": 220,
+    "requirement": {
+      "type": "card_rarity_unlocked",
+      "rarities": ["gold", "competition", "collection"],
+      "target": 1
+    }
+  },
+  {
+    "id": "first_competition_card",
+    "name_cn": "可以参赛了",
+    "description": "拍到第一张竞赛级或收藏级卡片。",
+    "reward_money": 880,
+    "requirement": {
+      "type": "card_rarity_unlocked",
+      "rarities": ["competition", "collection"],
+      "target": 1
+    }
+  },
+  {
+    "id": "first_collection_card",
+    "name_cn": "收藏柜镇馆之作",
+    "description": "拍到第一张收藏级卡片。",
+    "reward_money": 2000,
+    "requirement": {
+      "type": "card_rarity_unlocked",
+      "rarities": ["collection"],
+      "target": 1
+    }
+  },
+  {
+    "id": "first_vulnerable_species",
+    "name_cn": "保护名录初见",
+    "description": "拍到第一种易危或更高受威胁等级的鸟类。",
+    "reward_money": 160,
+    "requirement": {"type": "vulnerable_species_total", "target": 1}
+  },
+  {
+    "id": "first_endangered_species",
+    "name_cn": "濒危物种记录",
+    "description": "第一次拍到濒危或更高受威胁等级的鸟类。",
+    "reward_money": 320,
+    "requirement": {"type": "endangered_species_total", "target": 1}
+  },
+  {
+    "id": "first_critically_endangered_species",
+    "name_cn": "极危现场",
+    "description": "第一次拍到极危物种。",
+    "reward_money": 900,
+    "requirement": {"type": "critically_endangered_species_total", "target": 1}
+  },
+  {
+    "id": "three_vulnerable_species",
+    "name_cn": "开始关注受胁鸟种",
+    "description": "拍到 3 种易危或更高受威胁等级的鸟类。",
+    "reward_money": 320,
+    "requirement": {"type": "vulnerable_species_total", "target": 3}
+  },
+  {
+    "id": "five_vulnerable_species",
+    "name_cn": "受胁物种观察员",
+    "description": "拍到 5 种易危或更高受威胁等级的鸟类。",
+    "reward_money": 700,
+    "requirement": {"type": "vulnerable_species_total", "target": 5}
+  },
+  {
+    "id": "ten_vulnerable_species",
+    "name_cn": "保护名单巡礼",
+    "description": "拍到 10 种易危或更高受威胁等级的鸟类。",
+    "reward_money": 980,
+    "requirement": {"type": "vulnerable_species_total", "target": 10}
+  },
+  {
+    "id": "fifteen_vulnerable_species",
+    "name_cn": "保育现场常客",
+    "description": "拍到 15 种易危或更高受威胁等级的鸟类。",
+    "reward_money": 1240,
+    "requirement": {"type": "vulnerable_species_total", "target": 15}
+  },
+  {
+    "id": "twenty_vulnerable_species",
+    "name_cn": "受胁物种档案馆",
+    "description": "拍到 20 种易危或更高受威胁等级的鸟类。",
+    "reward_money": 1600,
+    "requirement": {"type": "vulnerable_species_total", "target": 20}
+  },
+  {
+    "id": "thirty_vulnerable_species",
+    "name_cn": "保护行动支持者",
+    "description": "拍到 30 种易危或更高受威胁等级的鸟类。",
+    "reward_money": 2000,
+    "requirement": {"type": "vulnerable_species_total", "target": 30}
+  },
+  {
+    "id": "likes_50",
+    "name_cn": "有人注意到你了",
+    "description": "总点赞突破 50。",
+    "reward_money": 20,
+    "requirement": {"type": "likes_total", "target": 50}
+  },
+  {
+    "id": "likes_100",
+    "name_cn": "小有名气",
+    "description": "总点赞突破 100。",
+    "reward_money": 80,
+    "requirement": {"type": "likes_total", "target": 100}
+  },
+  {
+    "id": "likes_300",
+    "name_cn": "评论区熟面孔",
+    "description": "总点赞突破 300。",
+    "reward_money": 150,
+    "requirement": {"type": "likes_total", "target": 300}
+  },
+  {
+    "id": "likes_1000",
+    "name_cn": "热门摄影师",
+    "description": "总点赞突破 1000。",
+    "reward_money": 420,
+    "requirement": {"type": "likes_total", "target": 1000}
+  },
+  {
+    "id": "likes_2500",
+    "name_cn": "长驻推荐位",
+    "description": "总点赞突破 2500。",
+    "reward_money": 760,
+    "requirement": {"type": "likes_total", "target": 2500}
+  },
+  {
+    "id": "likes_5000",
+    "name_cn": "首页常驻",
+    "description": "总点赞突破 5000。",
+    "reward_money": 2000,
+    "requirement": {"type": "likes_total", "target": 5000}
+  },
+  {
+    "id": "likes_10000",
+    "name_cn": "全站热度",
+    "description": "总点赞突破 10000。",
+    "reward_money": 2000,
+    "requirement": {"type": "likes_total", "target": 10000}
+  },
+  {
+    "id": "likes_25000",
+    "name_cn": "传播很广",
+    "description": "总点赞突破 25000。",
+    "reward_money": 2000,
+    "requirement": {"type": "likes_total", "target": 25000}
+  },
+  {
+    "id": "likes_50000",
+    "name_cn": "全网刷屏",
+    "description": "总点赞突破 50000。",
+    "reward_money": 2000,
+    "requirement": {"type": "likes_total", "target": 50000}
+  },
+  {
+    "id": "best_card_score_150",
+    "name_cn": "像样的一张",
+    "description": "拥有最高综合评分达到 150 分的卡片。",
+    "reward_money": 40,
+    "requirement": {"type": "best_card_score", "target": 150}
+  },
+  {
+    "id": "best_card_score_250",
+    "name_cn": "开始追分",
+    "description": "拥有最高综合评分达到 250 分的卡片。",
+    "reward_money": 80,
+    "requirement": {"type": "best_card_score", "target": 250}
+  },
+  {
+    "id": "best_card_score_400",
+    "name_cn": "优质作品",
+    "description": "拥有最高综合评分达到 400 分的卡片。",
+    "reward_money": 160,
+    "requirement": {"type": "best_card_score", "target": 400}
+  },
+  {
+    "id": "best_card_score_550",
+    "name_cn": "值得收藏",
+    "description": "拥有最高综合评分达到 550 分的卡片。",
+    "reward_money": 320,
+    "requirement": {"type": "best_card_score", "target": 550}
+  },
+  {
+    "id": "best_card_score_700",
+    "name_cn": "高光时刻",
+    "description": "拥有最高综合评分达到 700 分的卡片。",
+    "reward_money": 600,
+    "requirement": {"type": "best_card_score", "target": 700}
+  },
+  {
+    "id": "best_card_score_850",
+    "name_cn": "值得登榜",
+    "description": "拥有最高综合评分达到 850 分的卡片。",
+    "reward_money": 1100,
+    "requirement": {"type": "best_card_score", "target": 850}
+  },
+  {
+    "id": "best_card_score_950",
+    "name_cn": "传世之作",
+    "description": "拥有最高综合评分达到 950 分的卡片。",
+    "reward_money": 1600,
+    "requirement": {"type": "best_card_score", "target": 950}
+  }
+]

@@ -3,7 +3,7 @@
  * Auth endpoints use HTTP; all game actions route through WebSocket.
  */
 
-import type { CardStack, DexData, Player, RankingsData, ShopData } from '../types'
+import type { AdminData, CardStack, DexData, HomeData, Player, RankingsData, RewardEvent, ShopData, TravelOptionData } from '../types'
 import { wsRequest } from './websocket'
 
 const API_BASE = '/api'
@@ -40,14 +40,20 @@ export const api = {
     }),
 
   // Game actions — WebSocket
-  travel: (location_id: string) =>
-    wsRequest<{ message: string; destination: string; travel_minutes: number }>('travel', { location_id }),
+  travel: (location_id: string, travel_mode: 'standard' | 'train' | 'plane' = 'standard') =>
+    wsRequest<{ message: string; destination: string; travel_minutes: number; travel_mode: string; ticket_price: number }>('travel', {
+      location_id,
+      travel_mode,
+    }),
 
   shootNearby: () =>
     wsRequest<{ message: string }>('shoot_nearby'),
 
   returnHome: () =>
     wsRequest<{ message: string }>('return_home'),
+
+  getHomeData: () =>
+    wsRequest<HomeData>('get_home_data'),
 
   getStatus: () =>
     wsRequest<{
@@ -70,6 +76,8 @@ export const api = {
         name_cn: string
         location_type: string
         travel_minutes: number
+        cross_region: boolean
+        travel_options: TravelOptionData[]
         scene_tags: string[]
       }>
     }>>('get_regions'),
@@ -83,7 +91,15 @@ export const api = {
       total_money: number
       cards_sold: number
       storage_freed: number
+      reward_events: RewardEvent[]
     }>('sell_cards', { card_stack_ids, quantities }),
+
+  toggleCardLock: (stack_id: number, is_locked: boolean) =>
+    wsRequest<{
+      message: string
+      stack_id: number
+      is_locked: boolean
+    }>('toggle_card_lock', { stack_id, is_locked }),
 
   getInventory: () =>
     wsRequest<{
@@ -100,4 +116,67 @@ export const api = {
 
   purchaseItem: (item_id: string) =>
     wsRequest<{ message: string; item_id: string }>('purchase_item', { item_id }),
+
+  reportBirdArtIssue: (
+    bird_id: string,
+    behavior_id: string,
+    template_number: number,
+    issue_type: string,
+    description: string,
+  ) =>
+    wsRequest<{ message: string; asset_key: string; bird_id: string; prompt_hint: string; traits_saved: number }>('report_bird_art_issue', {
+      bird_id,
+      behavior_id,
+      template_number,
+      issue_type,
+      description,
+    }),
+
+  getAdminData: () =>
+    wsRequest<AdminData>('get_admin_data'),
+
+  adminAdjustMoney: (delta: number) =>
+    wsRequest<{ message: string; delta: number; money: number }>('admin_adjust_money', { delta }),
+
+  adminAddCard: (
+    bird_id: string,
+    behavior_id: string,
+    template_number: number,
+    card_rarity: string,
+    quantity: number,
+    obtained_at: string | null,
+  ) =>
+    wsRequest<{ message: string; cards_added: number; stack_id: number }>('admin_add_card', {
+      bird_id,
+      behavior_id,
+      template_number,
+      card_rarity,
+      quantity,
+      obtained_at,
+    }),
+
+  adminRemoveCard: (stack_id: number, quantity: number) =>
+    wsRequest<{ message: string; cards_removed: number; storage_freed: number }>('admin_remove_card', {
+      stack_id,
+      quantity,
+    }),
+
+  adminRegenerateCardArt: (
+    bird_id: string,
+    behavior_id: string,
+    template_number: number,
+    prompt: string,
+  ) =>
+    wsRequest<{ message: string; asset_key: string }>('admin_regenerate_card_art', {
+      bird_id,
+      behavior_id,
+      template_number,
+      prompt,
+    }),
+
+  adminRegenerateEquipmentArt: (equipment_id: string, prompt: string) =>
+    wsRequest<{ message: string; equipment_id: string }>('admin_regenerate_equipment_art', {
+      equipment_id,
+      prompt,
+    }),
 }
