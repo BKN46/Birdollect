@@ -56,6 +56,8 @@ def _get_equipment_type_label(item: Equipment) -> str:
         return "户外服装"
     if item.slot == "backpack":
         return "背包"
+    if item.slot == "vehicle":
+        return "载具"
     if item.slot == "hard_drive":
         return "硬盘"
     if item.slot == "supply":

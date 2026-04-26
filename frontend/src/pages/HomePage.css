@@ -30,6 +30,27 @@
   border-radius: var(--radius-full);
 }
 
+.status-location-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 248, 231, 0.9);
+  border: 1px solid rgba(184, 149, 106, 0.22);
+  color: var(--color-text);
+}
+
+.status-location-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--color-text-light);
+}
+
 .travel-progress-panel {
   display: flex;
   flex-direction: column;
@@ -102,11 +123,36 @@
 }
 
 .supply-track {
+  position: relative;
   flex: 1;
   height: 8px;
   background: var(--color-cream-dark);
   border-radius: var(--radius-full);
   overflow: hidden;
+}
+
+.supply-track-food {
+  overflow: visible;
+}
+
+.supply-overcap-track {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: rgba(244, 200, 82, 0.24);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.supply-overcap-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, #f2c94c, #ffd65c);
+  box-shadow: 0 0 0 1px rgba(255, 243, 166, 0.5);
+  transition: width 0.5s ease;
 }
 
 .supply-fill {
@@ -157,6 +203,13 @@
 
 .status-actions .btn {
   flex: 1;
+}
+
+@media (max-width: 640px) {
+  .status-location-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .daily-bird-card,

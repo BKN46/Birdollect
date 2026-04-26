@@ -13,17 +13,17 @@ The backend loads these at startup via `app/services/game_data.py`.
 | `birds.json` | Bird species with attributes, taxonomy metadata, and encyclopedia links | 230 |
 | `regions.json` | 7 regions with locations | 7 regions, 20 locations |
 | `behaviors.json` | Bird behavior types | 8 |
-| `equipment.json` | Cameras, lenses, clothing, backpacks, storage-card upgrades, supplies, hard-drive upgrades | 60 |
+| `equipment.json` | Cameras, lenses, clothing, backpacks, vehicles, storage-card upgrades, supplies, hard-drive upgrades | 63 |
 | `card_rarities.json` | Card rarity tiers | 5 |
 | `skills.json` | Skill definitions and curves | 7 |
-| `shop.json` | Shop categories | 6 |
+| `shop.json` | Shop categories | 7 |
 
 ## Data Relationships
 
 - Birds reference regions (by ID) and behaviors (by ID)
 - Birds also carry taxonomy metadata (`taxonomy_order(_cn)`, `taxonomy_family(_cn)`, `taxonomy_genus`) plus a player-facing `encyclopedia_url` for frontend detail views and filters
 - Regions contain locations
-- Equipment has slot types (`camera`, `lens`, `clothing`, `backpack`, `supply`, `hard_drive`) and stat dictionaries; cameras/lenses can contribute `weight`, backpacks can contribute `carry_capacity`, and storage cards / hard drives use absolute capacity targets for progression tiers
+- Equipment has slot types (`camera`, `lens`, `clothing`, `backpack`, `vehicle`, `supply`, `hard_drive`) and stat dictionaries; cameras/lenses can contribute `weight`, backpacks can contribute `carry_capacity`, vehicles can contribute `travel_speed_bonus`, and storage cards / hard drives use absolute capacity targets for progression tiers
 - Achievements define requirement types plus fixed money rewards; per-player completion and claim state lives in backend ORM tables rather than JSON
 - Shop categories reference equipment item ids in storefront order
 - Card rarities define probability distributions

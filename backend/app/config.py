@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     # Game constants
     tick_interval_seconds: int = 60  # 1 minute per tick
     max_offline_ticks: int = 480  # 8 hours max offline accumulation
+    battery_drain_global_multiplier: float = 1.0
+    food_drain_global_multiplier: float = 1.0
 
     # AI image generation (Doubao Seedream)
     ai_image_enabled: bool = False

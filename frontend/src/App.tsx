@@ -4,6 +4,7 @@ import { usePlayerStore } from './stores/playerStore'
 import { connectWebSocket } from './services/websocket'
 import type { Player } from './types'
 import Layout from './components/Layout'
+import LoginNoticeDialog from './components/LoginNoticeDialog'
 import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
 import RegionsPage from './pages/RegionsPage'
@@ -41,19 +42,22 @@ function App() {
   if (!player) return <LoginPage />
 
   return (
-    <Layout>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/regions" element={<RegionsPage />} />
-        <Route path="/inventory" element={<InventoryPage />} />
-        <Route path="/dex" element={<DexPage />} />
-        <Route path="/equipment" element={<EquipmentPage />} />
-        <Route path="/skills" element={<SkillsPage />} />
-        <Route path="/rankings" element={<RankingsPage />} />
-        <Route path="/help" element={<HelpPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Layout>
+    <>
+      <Layout>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/regions" element={<RegionsPage />} />
+          <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/dex" element={<DexPage />} />
+          <Route path="/equipment" element={<EquipmentPage />} />
+          <Route path="/skills" element={<SkillsPage />} />
+          <Route path="/rankings" element={<RankingsPage />} />
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Layout>
+      <LoginNoticeDialog playerId={player.id} />
+    </>
   )
 }
 

@@ -1,0 +1,38 @@
+{
+  "bird_id": "chukar",
+  "bird_name_cn": "石鸡",
+  "appearance_summary": "石鸡具有显著的红色颈环、黑白相间的头侧条纹和灰褐色带斑点的背部羽毛，体型矮壮，喙短而弯。",
+  "key_traits": [
+    "红色颈环",
+    "黑白脸纹",
+    "褐色带斑翅膀",
+    "灰白腹部",
+    "黄色短喙",
+    "强壮的腿爪"
+  ],
+  "prompt_hint": "地栖雉类，站立于岩石地面或低矮灌丛基部，红颈环，黑白脸纹，斑翅，短尾，姿态低矮",
+  "behavior_notes": {
+    "perching": "该物种为典型地栖鸟类，应站立于山地岩石、干燥地面或低矮灌丛基部，而非树枝上停栖"
+  },
+  "updated_at": "2026-04-23T11:01:45.213515+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-04-23T11:01:45.213426+00:00",
+      "reporter": "CheshireMaomao",
+      "issue_type": "behavior",
+      "description": "该鸟并非树栖物种，不应该站在树枝上",
+      "behavior_id": "perching",
+      "template_number": 3,
+      "image_file": "perching-3.png",
+      "analysis_summary": "玩家指正正确，石鸡（Alectoris chukar）属于地栖性雉科鸟类，正常生境为山地多岩石的干旱区域，善行走奔跑而非树栖，不应停栖于树枝上",
+      "extracted_traits": [
+        "红色颈环",
+        "黑白脸纹",
+        "褐色带斑翅膀",
+        "灰白腹部",
+        "黄色短喙",
+        "强壮的腿爪"
+      ]
+    }
+  ]
+}

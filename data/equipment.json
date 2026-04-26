@@ -420,6 +420,36 @@
     "unlock_requirements": {"money": 9800, "packing_level": 32}
   },
   {
+    "id": "bicycle_basic",
+    "name": "Northpine City Bike",
+    "name_cn": "自行车",
+    "slot": "vehicle",
+    "tier": 1,
+    "price": 800,
+    "stats": {"travel_speed_bonus": 0.3},
+    "unlock_requirements": {"money": 800}
+  },
+  {
+    "id": "scooter_electric",
+    "name": "Northpine E-Scooter",
+    "name_cn": "小电驴",
+    "slot": "vehicle",
+    "tier": 2,
+    "price": 1500,
+    "stats": {"travel_speed_bonus": 0.6},
+    "unlock_requirements": {"money": 1500}
+  },
+  {
+    "id": "sedan_compact",
+    "name": "Northpine Compact Sedan",
+    "name_cn": "轿车",
+    "slot": "vehicle",
+    "tier": 3,
+    "price": 2500,
+    "stats": {"travel_speed_bonus": 1.0},
+    "unlock_requirements": {"money": 2500}
+  },
+  {
     "id": "storage_card_1gb",
     "name": "Redleaf SD 1GB",
     "name_cn": "Redleaf SD 1GB",

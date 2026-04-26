@@ -69,6 +69,16 @@
     ]
   },
   {
+    "id": "shop_vehicle",
+    "name": "Vehicle Shop",
+    "name_cn": "交通",
+    "items": [
+      "bicycle_basic",
+      "scooter_electric",
+      "sedan_compact"
+    ]
+  },
+  {
     "id": "shop_supplies",
     "name": "Supply Shop",
     "name_cn": "补给",

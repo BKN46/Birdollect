@@ -7,6 +7,8 @@ import './RankingsPage.css'
 
 type RankingBoardId = 'overall' | 'skills' | 'likes' | 'wealth' | 'collection' | 'best_card'
 
+const MAX_VISIBLE_RANKINGS = 30
+
 const RARITY_LABELS: Record<string, string> = {
   normal: '普通',
   silver: '银牌',
@@ -262,12 +264,13 @@ export default function RankingsPage() {
   const activeBoard = getBoardDefinition(activeBoardId)
   const activeBoardEntries = buildBoardEntries(data.entries, activeBoard.id)
   const currentEntry = activeBoardEntries.find((entry) => entry.is_self) ?? null
-  const topThree = activeBoardEntries.slice(0, 3)
-  const remainingEntries = activeBoardEntries.slice(3)
+  const visibleBoardEntries = activeBoardEntries.slice(0, MAX_VISIBLE_RANKINGS)
+  const topThree = visibleBoardEntries.slice(0, 3)
+  const remainingEntries = visibleBoardEntries.slice(3)
   const ActiveBoardIcon = activeBoard.icon
   const activePlayerRank = currentEntry?.boardRank ?? (activeBoard.id === 'overall' ? data.player_rank : null)
 
-  if (activeBoardEntries.length === 0) {
+  if (visibleBoardEntries.length === 0) {
     return (
       <div className="rankings-page">
         <div className="card rankings-empty">排行榜暂时还没有摄影师入榜</div>

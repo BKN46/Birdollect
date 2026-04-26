@@ -1,16 +1,19 @@
 /** Equipment page - View equipped items and shop for new gear */
 
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { usePlayerStore } from '../stores/playerStore'
 import { api } from '../services/api'
 import { formatCarryWeight, formatStorage } from '../types'
 import type { ShopCategoryData, ShopItemData } from '../types'
-import { Camera, Binoculars, TShirt, Coins, Lock, Backpack, ShoppingCart, HardDrive, Star } from '@phosphor-icons/react'
+import { Camera, Binoculars, TShirt, Coins, Lock, Backpack, ShoppingCart, HardDrive, Star, X, Car, BatteryFull } from '@phosphor-icons/react'
 import { SkillsContent } from './SkillsPage'
 import './ShopPage.css'
 
 type TabView = 'equipment' | 'shop' | 'skills'
 type ShopPrimaryCategoryId = 'gear' | 'supplies'
+
+const BATTERY_WEIGHT_PER_UNIT = 0.03
 
 interface ShopSubcategorySection {
   id: string
@@ -24,6 +27,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   shop_lens: <Binoculars weight="bold" size={16} />,
   shop_clothing: <TShirt weight="bold" size={16} />,
   shop_backpack: <Backpack weight="bold" size={16} />,
+  shop_vehicle: <Car weight="bold" size={16} />,
   shop_supplies: <Backpack weight="bold" size={16} />,
   shop_hard_drive: <HardDrive weight="bold" size={16} />,
 }
@@ -33,6 +37,7 @@ const SLOT_LABELS: Record<string, string> = {
   lens: '镜头',
   clothing: '服装',
   backpack: '背包',
+  vehicle: '载具',
 }
 
 const SHOP_PRIMARY_OPTIONS: Array<{
@@ -43,7 +48,7 @@ const SHOP_PRIMARY_OPTIONS: Array<{
   {
     id: 'gear',
     name: '器材',
-    description: '查看相机、镜头、服装与背包等长期装备。',
+    description: '查看相机、镜头、服装、背包与载具等长期装备。',
   },
   {
     id: 'supplies',
@@ -57,6 +62,7 @@ const CATEGORY_PRIMARY_GROUPS: Record<string, ShopPrimaryCategoryId> = {
   shop_lens: 'gear',
   shop_clothing: 'gear',
   shop_backpack: 'gear',
+  shop_vehicle: 'gear',
   shop_hard_drive: 'supplies',
 }
 
@@ -117,6 +123,32 @@ export default function EquipmentPage() {
   const [activeSecondaryCategory, setActiveSecondaryCategory] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(() => !shopLoaded)
   const [buyingItemId, setBuyingItemId] = useState<string | null>(null)
+  const [sellingItemId, setSellingItemId] = useState<string | null>(null)
+  const [sellConfirmItem, setSellConfirmItem] = useState<ShopItemData | null>(null)
+  const [batteryLoadoutDraft, setBatteryLoadoutDraft] = useState(0)
+  const [isSavingBatteryLoadout, setIsSavingBatteryLoadout] = useState(false)
+
+  const persistBatteryLoadout = async (nextLoadout: number) => {
+    if (!player) {
+      return
+    }
+
+    const resolvedLoadout = Math.max(0, Math.min(nextLoadout, player.battery_max))
+    if (resolvedLoadout === player.battery_loadout) {
+      return
+    }
+
+    try {
+      setIsSavingBatteryLoadout(true)
+      await api.setBatteryLoadout(resolvedLoadout)
+    } catch (error) {
+      const fallbackLoadout = usePlayerStore.getState().player?.battery_loadout ?? player.battery_loadout
+      setBatteryLoadoutDraft(fallbackLoadout)
+      addToast(error instanceof Error ? error.message : '电池装载更新失败', 'error')
+    } finally {
+      setIsSavingBatteryLoadout(false)
+    }
+  }
 
   const loadShop = async (showLoading = true) => {
     if (showLoading) {
@@ -144,7 +176,54 @@ export default function EquipmentPage() {
     void loadShop()
   }, [shopLoaded])
 
+  useEffect(() => {
+    if (activeTab !== 'shop') {
+      setSellConfirmItem(null)
+    }
+  }, [activeTab])
+
+  useEffect(() => {
+    if (!sellConfirmItem) {
+      return
+    }
+
+    const handleWindowKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && sellingItemId === null) {
+        setSellConfirmItem(null)
+      }
+    }
+
+    window.addEventListener('keydown', handleWindowKeyDown)
+    return () => window.removeEventListener('keydown', handleWindowKeyDown)
+  }, [sellConfirmItem, sellingItemId])
+
+  useEffect(() => {
+    if (!player) {
+      return
+    }
+    setBatteryLoadoutDraft(player.battery_loadout)
+  }, [player?.id, player?.battery_loadout])
+
+  useEffect(() => {
+    if (!player || isSavingBatteryLoadout) {
+      return
+    }
+
+    const resolvedLoadout = Math.max(0, Math.min(batteryLoadoutDraft, player.battery_max))
+    if (resolvedLoadout === player.battery_loadout) {
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      void persistBatteryLoadout(resolvedLoadout)
+    }, 180)
+
+    return () => window.clearTimeout(timer)
+  }, [batteryLoadoutDraft, isSavingBatteryLoadout, player])
+
   if (!player) return null
+
+  const portalElement = typeof document !== 'undefined' ? document.body : null
 
   const itemMap = new Map<string, ShopItemData>()
   for (const category of categories) {
@@ -188,6 +267,7 @@ export default function EquipmentPage() {
   const equippedLens = getEquippedItem(player.lens_id)
   const equippedClothing = getEquippedItem(player.clothing_id)
   const equippedBackpack = getEquippedItem(player.backpack_id)
+  const equippedVehicle = getEquippedItem(player.vehicle_id)
   const attributeSections = new Map<string, typeof player.shooting_profile.attributes>()
   for (const attribute of player.shooting_profile.attributes) {
     const sectionAttributes = attributeSections.get(attribute.section)
@@ -200,10 +280,25 @@ export default function EquipmentPage() {
 
   const backpackCapacityLabel = `负重：${formatCarryWeight(player.carry_weight)} / ${formatCarryWeight(player.carry_capacity)}`
   const foodDrainLabel = `食物消耗 x${player.food_drain_rate.toFixed(2)}`
+  const vehicleTravelLabel = equippedVehicle?.description || '普通出发速度 +0%'
   const shopSections = buildShopSubcategorySections(categories)
   const primaryCategoryOption = SHOP_PRIMARY_OPTIONS.find((option) => option.id === activePrimaryCategory)
   const visibleShopSections = shopSections[activePrimaryCategory]
   const activeShopSection = visibleShopSections.find((section) => section.id === activeSecondaryCategory) ?? visibleShopSections[0] ?? null
+  const batterySupplyItem = itemMap.get('battery_spare')
+  const isBatteryLoadoutSection = activePrimaryCategory === 'supplies' && activeShopSection?.id === 'shop_supplies_field_supplies'
+  const resolvedBatteryLoadoutDraft = Math.max(0, Math.min(batteryLoadoutDraft, player.battery_max))
+  const batteryLoadoutWeight = resolvedBatteryLoadoutDraft * BATTERY_WEIGHT_PER_UNIT
+  const projectedCarryWeight = player.current_state === 'home'
+    ? Math.max(0, player.carry_weight + (resolvedBatteryLoadoutDraft - player.battery_loadout) * BATTERY_WEIGHT_PER_UNIT)
+    : null
+
+  const handleBatteryLoadoutCommit = () => {
+    if (isSavingBatteryLoadout || resolvedBatteryLoadoutDraft === player.battery_loadout) {
+      return
+    }
+    void persistBatteryLoadout(resolvedBatteryLoadoutDraft)
+  }
 
   const handlePurchase = async (item: ShopItemData) => {
     try {
@@ -215,6 +310,31 @@ export default function EquipmentPage() {
       addToast(error instanceof Error ? error.message : '购买失败', 'error')
     } finally {
       setBuyingItemId(null)
+    }
+  }
+
+  const closeSellConfirm = () => {
+    if (sellingItemId !== null) {
+      return
+    }
+    setSellConfirmItem(null)
+  }
+
+  const handleSellItem = async () => {
+    if (!sellConfirmItem) {
+      return
+    }
+
+    try {
+      setSellingItemId(sellConfirmItem.id)
+      const result = await api.sellItem(sellConfirmItem.id)
+      setSellConfirmItem(null)
+      addToast(result.message, 'success')
+      await loadShop(false)
+    } catch (error) {
+      addToast(error instanceof Error ? error.message : '出售失败', 'error')
+    } finally {
+      setSellingItemId(null)
     }
   }
 
@@ -230,7 +350,7 @@ export default function EquipmentPage() {
         <button
           type="button"
           className="btn btn-secondary btn-sm"
-          disabled={buyingItemId === item.id || !item.can_purchase}
+          disabled={buyingItemId === item.id || sellingItemId !== null || !item.can_purchase}
           onClick={() => void handlePurchase(item)}
         >
           {buyingItemId === item.id ? '切换中...' : '切换装备'}
@@ -248,11 +368,33 @@ export default function EquipmentPage() {
       <button
         type="button"
         className="btn btn-primary btn-sm"
-        disabled={buyingItemId === item.id}
+        disabled={buyingItemId === item.id || sellingItemId !== null}
         onClick={() => void handlePurchase(item)}
       >
         <Coins weight="bold" size={14} /> {buyingItemId === item.id ? '购买中...' : item.price}
       </button>
+    )
+  }
+
+  const renderShopCardFooter = (item: ShopItemData) => {
+    const purchaseAction = renderPurchaseButton(item)
+
+    if (!item.can_sell) {
+      return purchaseAction
+    }
+
+    return (
+      <div className="shop-card-action-row">
+        {purchaseAction}
+        <button
+          type="button"
+          className="btn btn-danger btn-sm"
+          disabled={buyingItemId !== null || sellingItemId !== null}
+          onClick={() => setSellConfirmItem(item)}
+        >
+          <Coins weight="bold" size={14} /> 出售 +{item.sell_price}
+        </button>
+      </div>
     )
   }
 
@@ -334,6 +476,22 @@ export default function EquipmentPage() {
                 </div>
               </div>
               <div className="equip-slot-value">{getEquippedName(player.backpack_id, 'Northpine DayPack 18')}</div>
+            </div>
+          </div>
+          <div className="card equip-slot-card">
+            <div className="equip-slot-art">
+              {renderEquipmentArt(equippedVehicle, '载具', 'equip-slot-image', 'equip-slot-image-placeholder')}
+            </div>
+            <div className="equip-slot-content">
+              <div className="equip-slot-header">
+                <Car weight="bold" size={24} />
+                <div className="equip-slot-heading">
+                  <span className="equip-slot-label">载具</span>
+                  <span className="equip-slot-capacity">{vehicleTravelLabel}</span>
+                  <span className="equip-slot-capacity">仅影响普通出发，不影响车票与机票</span>
+                </div>
+              </div>
+              <div className="equip-slot-value">{getEquippedName(player.vehicle_id, '未装备载具')}</div>
             </div>
           </div>
           <div className="card equip-slot-card">
@@ -464,6 +622,49 @@ export default function EquipmentPage() {
                     </span>
                     <span className="shop-section-count">{activeShopSection.items.length} 件</span>
                   </h3>
+                  {isBatteryLoadoutSection && (
+                    <article className="card shop-battery-loadout-card">
+                      <div className="shop-battery-loadout-top">
+                        <div>
+                          <h4 className="shop-battery-loadout-title"><BatteryFull weight="bold" size={18} /> 出门电池装载</h4>
+                          <p className="shop-battery-loadout-subtitle">
+                            在家时会自动充满电池，但出门只按这里设置的电量装包。{batterySupplyItem ? `购买 ${batterySupplyItem.name_cn} 可继续抬高上限。` : ''}
+                          </p>
+                        </div>
+                        <div className="shop-battery-loadout-value">{resolvedBatteryLoadoutDraft}/{player.battery_max}</div>
+                      </div>
+
+                      <input
+                        type="range"
+                        className="shop-battery-loadout-slider"
+                        min={0}
+                        max={player.battery_max}
+                        step={1}
+                        value={resolvedBatteryLoadoutDraft}
+                        onChange={(event) => setBatteryLoadoutDraft(Number(event.target.value))}
+                        onPointerUp={handleBatteryLoadoutCommit}
+                        onKeyUp={handleBatteryLoadoutCommit}
+                        onBlur={handleBatteryLoadoutCommit}
+                        aria-label="设置出门电池装载"
+                      />
+
+                      <div className="shop-battery-loadout-meta">
+                        <span>电池负重 {formatCarryWeight(batteryLoadoutWeight)}</span>
+                        {projectedCarryWeight !== null ? (
+                          <span>预计出门总负重 {formatCarryWeight(projectedCarryWeight)} / {formatCarryWeight(player.carry_capacity)}</span>
+                        ) : (
+                          <span>当前正在外出，此设置会在下次出门时生效</span>
+                        )}
+                        <span>
+                          {isSavingBatteryLoadout
+                            ? '保存中...'
+                            : resolvedBatteryLoadoutDraft === player.battery_loadout
+                              ? '已保存'
+                              : '即将保存...'}
+                        </span>
+                      </div>
+                    </article>
+                  )}
                   <div className="shop-card-grid">
                     {activeShopSection.items.map((item) => (
                       <div
@@ -484,7 +685,7 @@ export default function EquipmentPage() {
                           <div className="shop-card-req">解锁条件：{item.requirements.join(' / ')}</div>
                         )}
                         <div className="shop-card-footer">
-                          {renderPurchaseButton(item)}
+                          {renderShopCardFooter(item)}
                         </div>
                       </div>
                     ))}
@@ -500,6 +701,50 @@ export default function EquipmentPage() {
         <div className="equipment-skills-panel">
           <SkillsContent />
         </div>
+      )}
+
+      {portalElement !== null && sellConfirmItem && createPortal(
+        <div className="shop-sell-dialog-backdrop" onClick={closeSellConfirm}>
+          <div
+            className="card shop-sell-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shop-sell-dialog-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="shop-sell-dialog-header">
+              <div>
+                <h3 id="shop-sell-dialog-title" className="shop-sell-dialog-title">确认出售装备</h3>
+                <p className="shop-sell-dialog-subtitle">出售后会从已购列表移除，之后如果还想使用，需要重新购买。</p>
+              </div>
+              <button type="button" className="shop-sell-dialog-close" onClick={closeSellConfirm} disabled={sellingItemId !== null}>
+                <X weight="bold" size={18} />
+              </button>
+            </div>
+
+            <div className="shop-sell-dialog-preview">
+              <div className="shop-sell-dialog-art">
+                {renderEquipmentArt(sellConfirmItem, sellConfirmItem.name_cn, 'shop-sell-dialog-image', 'shop-sell-dialog-image-placeholder')}
+              </div>
+              <div className="shop-sell-dialog-meta">
+                <strong>{sellConfirmItem.name_cn}</strong>
+                {SLOT_LABELS[sellConfirmItem.slot] && <span>{SLOT_LABELS[sellConfirmItem.slot]}</span>}
+                <span>原价 {sellConfirmItem.price} 金</span>
+                <span className="shop-sell-dialog-income">回收 {sellConfirmItem.sell_price} 金</span>
+              </div>
+            </div>
+
+            <div className="shop-sell-dialog-actions">
+              <button type="button" className="btn btn-secondary" onClick={closeSellConfirm} disabled={sellingItemId !== null}>
+                取消
+              </button>
+              <button type="button" className="btn btn-danger" onClick={() => void handleSellItem()} disabled={sellingItemId !== null}>
+                <Coins weight="bold" size={14} /> {sellingItemId === sellConfirmItem.id ? '出售中...' : `确认出售，获得 ${sellConfirmItem.sell_price} 金`}
+              </button>
+            </div>
+          </div>
+        </div>,
+        portalElement,
       )}
     </div>
   )

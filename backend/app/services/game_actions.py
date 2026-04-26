@@ -11,6 +11,7 @@ from typing import Any, TypedDict
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import get_settings
 from app.models.events import EventType, PendingEvent
 from app.models.player import Player, PlayerBirdDexEntry, PlayerCardStack, PlayerState
 from app.services.bird_art_reports import ISSUE_TYPE_LABELS, report_bird_art_issue
@@ -20,7 +21,6 @@ from app.services.encounter import calculate_card_rarity_score, calculate_photo_
 from app.services.equipment_art import ensure_equipment_art, get_equipment_art_url_if_ready, queue_equipment_art_regeneration
 from app.services.event_scheduler import event_scheduler
 from app.services.game_data import Location, game_data
-from app.services.llm_engine import LLMEngineError
 from app.services.progression import (
     build_today_top_cards_payload,
     get_achievement_payload,
@@ -38,7 +38,7 @@ DEFAULT_HARD_DRIVE_CAPACITY = 8192
 BASE_HOME_FOOD_REFILL = 60
 TEMPLATES_PER_BEHAVIOR = 3
 STARTER_BACKPACK_ID = "backpack_starter"
-EQUIPMENT_SLOTS = {"camera", "lens", "clothing", "backpack"}
+EQUIPMENT_SLOTS = {"camera", "lens", "clothing", "backpack", "vehicle"}
 DEFAULT_CARRY_CAPACITY = 7.5
 BATTERY_WEIGHT_PER_UNIT = 0.03
 FOOD_WEIGHT_PER_UNIT = 0.025
@@ -60,8 +60,8 @@ TRAVEL_SPEED_MULTIPLIERS = {
     "plane": 5,
 }
 TRAVEL_TICKET_PRICE_FACTORS = {
-    "train": 2.0,
-    "plane": 4.0,
+    "train": 0.75,
+    "plane": 1.5,
 }
 TRAVEL_TICKET_MIN_PRICES = {
     "train": 30,
@@ -85,6 +85,7 @@ STARTER_EQUIPMENT_IDS = {
     "clothing_starter",
     STARTER_BACKPACK_ID,
 }
+settings = get_settings()
 
 
 class GameActionError(Exception):
@@ -140,6 +141,10 @@ def _get_owned_equipment_ids(player: Player) -> set[str]:
     return _split_csv_values(player.owned_equipment)
 
 
+def _get_equipment_sell_price(price: int) -> int:
+    return max(0, price // 2)
+
+
 def _get_equipped_item_id(player: Player, slot: str) -> str | None:
     if slot == "camera":
         return player.camera_id
@@ -149,6 +154,8 @@ def _get_equipped_item_id(player: Player, slot: str) -> str | None:
         return player.clothing_id
     if slot == "backpack":
         return player.backpack_id
+    if slot == "vehicle":
+        return player.vehicle_id
     return None
 
 
@@ -161,6 +168,20 @@ def _set_equipped_item_id(player: Player, slot: str, item_id: str) -> None:
         player.clothing_id = item_id
     elif slot == "backpack":
         player.backpack_id = item_id
+    elif slot == "vehicle":
+        player.vehicle_id = item_id
+
+
+def _get_vehicle_travel_speed_multiplier(player: Player) -> float:
+    vehicle_id = player.vehicle_id
+    if not vehicle_id:
+        return 1.0
+
+    vehicle = game_data.equipment.get(vehicle_id)
+    if vehicle is None or vehicle.slot != "vehicle":
+        return 1.0
+
+    return max(1.0, 1.0 + float(vehicle.stats.get("travel_speed_bonus", 0.0)))
 
 
 def _get_backpack_bonuses(player: Player) -> tuple[int, int, int]:
@@ -174,6 +195,20 @@ def _get_backpack_bonuses(player: Player) -> tuple[int, int, int]:
         int(backpack.stats.get("battery_bonus", 0)),
         int(backpack.stats.get("food_bonus", 0)),
     )
+
+
+def _get_battery_loadout(player: Player) -> int:
+    return max(0, min(player.battery_loadout, player.battery_max))
+
+
+def _get_effective_battery_weight_units(player: Player) -> int:
+    if player.current_state == PlayerState.HOME:
+        return _get_battery_loadout(player)
+    return max(0, min(player.battery_current, player.battery_max))
+
+
+def _apply_departure_battery_loadout(player: Player) -> None:
+    player.battery_current = _get_battery_loadout(player)
 
 
 def _round_weight(value: float) -> float:
@@ -215,6 +250,10 @@ def build_equipment_stats(player: Player) -> dict[str, float]:
 
     if equipment_stats.get("battery_drain", 0.0) <= 0:
         equipment_stats["battery_drain"] = 1.0
+    equipment_stats["battery_drain"] = round(
+        float(equipment_stats["battery_drain"]) * settings.battery_drain_global_multiplier,
+        2,
+    )
     return equipment_stats
 
 
@@ -292,16 +331,14 @@ def get_carry_weight_summary(player: Player) -> tuple[float, float, float, float
         equipment_weight += float(item.stats.get("weight", 0.0))
 
     supply_weight = (
-        player.battery_current * BATTERY_WEIGHT_PER_UNIT
+        _get_effective_battery_weight_units(player) * BATTERY_WEIGHT_PER_UNIT
         + player.food_current * FOOD_WEIGHT_PER_UNIT
     )
     carry_weight = _round_weight(equipment_weight + supply_weight)
     carry_load_ratio = round(carry_weight / max(carry_capacity, 0.1), 3)
     overload_ratio = max(0.0, carry_load_ratio - FOOD_DRAIN_LOAD_THRESHOLD)
-    food_drain_rate = round(
-        min(MAX_FOOD_DRAIN_RATE, 1.0 + overload_ratio * FOOD_DRAIN_LOAD_SCALE),
-        2,
-    )
+    base_food_drain_rate = min(MAX_FOOD_DRAIN_RATE, 1.0 + overload_ratio * FOOD_DRAIN_LOAD_SCALE)
+    food_drain_rate = round(base_food_drain_rate * settings.food_drain_global_multiplier, 2)
     return carry_weight, carry_capacity, carry_load_ratio, food_drain_rate
 
 
@@ -360,6 +397,8 @@ def _build_shooting_profile(
     lens_handling_penalty = float(equipment_stats.get("lens_handling_penalty", 0.0))
     battery_drain = float(equipment_stats.get("battery_drain", 1.0))
     camera_quality = float(equipment_stats.get("camera_quality", 1.0))
+    battery_loadout = _get_battery_loadout(player)
+    effective_battery = _get_effective_battery_weight_units(player)
 
     max_camera_quality = max(
         (
@@ -527,7 +566,11 @@ def _build_shooting_profile(
             "key": "battery_max",
             "label": "电池上限",
             "value_text": str(player.battery_max),
-            "effect_text": "只影响连续拍摄时长，不直接改变成功率",
+            "effect_text": (
+                f"{'当前出门装载' if player.current_state == PlayerState.HOME else '当前剩余'} "
+                f"{battery_loadout if player.current_state == PlayerState.HOME else effective_battery} 点；"
+                "只影响连续拍摄时长，不直接改变成功率"
+            ),
             "tone": "neutral",
         },
         {
@@ -584,12 +627,13 @@ def _recalculate_supply_limits(player: Player) -> None:
     player.battery_max = DEFAULT_BATTERY_MAX + player.battery_capacity_bonus + battery_bonus
     player.food_max = DEFAULT_FOOD_MAX + player.food_capacity_bonus + food_bonus
     player.battery_current = min(player.battery_current, player.battery_max)
-    player.food_current = min(player.food_current, player.food_max)
+    player.battery_loadout = _get_battery_loadout(player)
+    player.food_current = max(player.food_current, 0)
 
 
 def refill_home_supplies(player: Player) -> None:
     player.battery_current = player.battery_max
-    player.food_current = player.food_max
+    player.food_current = max(player.food_current, player.food_max)
     player.storage_card_used = 0
 
 
@@ -608,6 +652,7 @@ def _normalize_player_state(player: Player) -> None:
         player.lens_id,
         player.clothing_id,
         player.backpack_id,
+        player.vehicle_id,
     ):
         if equipped_item_id:
             owned_equipment.add(equipped_item_id)
@@ -652,12 +697,17 @@ def build_player_dict(player: Player) -> dict[str, Any]:
             "level": float(skill.level),
             "experience": skill.experience,
         }
+    current_location_name = _get_location_display_name(
+        player.current_location_id,
+        home_region=player.home_region,
+    )
     return {
         "id": player.id,
         "username": player.username,
         "home_region": player.home_region,
         "current_state": player.current_state,
         "current_location_id": player.current_location_id,
+        "current_location_name": current_location_name,
         "transit_started_at": None,
         "transit_arrival_at": None,
         "likes": player.likes,
@@ -666,11 +716,13 @@ def build_player_dict(player: Player) -> dict[str, Any]:
         "lens_id": player.lens_id,
         "clothing_id": player.clothing_id,
         "backpack_id": player.backpack_id,
+        "vehicle_id": player.vehicle_id,
         "owned_equipment": sorted(_get_owned_equipment_ids(player)),
         "storage_card_capacity": player.storage_card_capacity,
         "storage_card_used": player.storage_card_used,
         "battery_max": player.battery_max,
         "battery_current": player.battery_current,
+        "battery_loadout": _get_battery_loadout(player),
         "food_max": player.food_max,
         "food_current": player.food_current,
         "carry_weight": carry_weight,
@@ -747,6 +799,29 @@ def _get_location_or_raise(location_id: str) -> Location:
     return location
 
 
+def _get_location_display_name(
+    location_id: str | None,
+    *,
+    home_region: str | None = None,
+    region_id: str | None = None,
+) -> str | None:
+    if not location_id:
+        return None
+
+    if location_id.endswith("_home"):
+        inferred_region_id = home_region or region_id or location_id.removesuffix("_home")
+        region = game_data.regions.get(inferred_region_id) if inferred_region_id else None
+        if region is not None:
+            return f"{region.name_cn}家附近"
+        return "家附近"
+
+    location = game_data.locations.get(location_id)
+    if location is not None:
+        return location.name_cn
+
+    return location_id
+
+
 def _get_cross_region_travel_multiplier(player: Player, location_id: str) -> int:
     location = _get_location_or_raise(location_id)
     return 3 if location.region_id != player.home_region else 1
@@ -774,7 +849,7 @@ def calculate_travel_time_minutes(
     standard_minutes *= _get_cross_region_travel_multiplier(player, location_id)
 
     if travel_mode == "standard":
-        return standard_minutes
+        return max(1, math.ceil(standard_minutes / _get_vehicle_travel_speed_multiplier(player)))
 
     speed_multiplier = TRAVEL_SPEED_MULTIPLIERS[travel_mode]
     return max(1, math.ceil(standard_minutes / speed_multiplier))
@@ -1000,6 +1075,7 @@ def _build_shop_item_dict(player: Player, item_id: str) -> dict[str, Any] | None
     can_purchase = affordable
     owned_equipment_ids = _get_owned_equipment_ids(player)
     is_owned = item.id in owned_equipment_ids
+    sell_price = _get_equipment_sell_price(item.price) if item.slot in EQUIPMENT_SLOTS else 0
 
     money_requirement = item.unlock_requirements.get("money")
     if isinstance(money_requirement, int) and player.money < money_requirement:
@@ -1038,6 +1114,8 @@ def _build_shop_item_dict(player: Player, item_id: str) -> dict[str, Any] | None
         stat_descriptions.append(f"操控 -{item.stats['lens_handling_penalty']:.2f}")
     if "clothing_stealth" in item.stats:
         stat_descriptions.append(f"隐匿 +{item.stats['clothing_stealth']:.1f}")
+    if "travel_speed_bonus" in item.stats:
+        stat_descriptions.append(f"普通出发速度 +{item.stats['travel_speed_bonus'] * 100:.0f}%")
     if "carry_capacity" in item.stats:
         stat_descriptions.append(f"负重上限 {item.stats['carry_capacity']:.1f}kg")
     if "storage_capacity" in item.stats:
@@ -1079,12 +1157,20 @@ def _build_shop_item_dict(player: Player, item_id: str) -> dict[str, Any] | None
     elif item.slot in EQUIPMENT_SLOTS:
         can_purchase = requirements_met and (is_owned or affordable)
 
+    can_sell = (
+        item.slot in EQUIPMENT_SLOTS
+        and is_owned
+        and not equipped
+        and item.id not in STARTER_EQUIPMENT_IDS
+    )
+
     return {
         "id": item.id,
         "name_cn": item.name_cn,
         "slot": item.slot,
         "tier": item.tier,
         "price": item.price,
+        "sell_price": sell_price,
         "description": " · ".join(stat_descriptions),
         "requirements": requirements,
         "is_equipped": equipped,
@@ -1092,6 +1178,7 @@ def _build_shop_item_dict(player: Player, item_id: str) -> dict[str, Any] | None
         "affordable": affordable,
         "requirements_met": requirements_met,
         "can_purchase": can_purchase,
+        "can_sell": can_sell,
     }
 
 
@@ -1120,6 +1207,7 @@ async def do_travel(
     if ticket_price > 0:
         player.money -= ticket_price
 
+    _apply_departure_battery_loadout(player)
     player.current_state = PlayerState.TRAVELING
     player.current_location_id = location_id
 
@@ -1153,10 +1241,28 @@ async def do_shoot_nearby(
     if player.current_state != PlayerState.HOME:
         raise GameActionError("Must be at home to start nearby shooting")
 
+    _apply_departure_battery_loadout(player)
     player.current_state = PlayerState.SHOOTING
     player.current_location_id = f"{player.home_region}_home"
 
     return {"message": "开始在家附近拍摄。"}
+
+
+async def do_set_battery_loadout(
+    session: AsyncSession,
+    player_id: int,
+    battery_loadout: int,
+) -> dict[str, Any]:
+    """Persist the player's desired battery amount for the next departure."""
+    player = await _get_player(player_id, session)
+    resolved_loadout = min(max(battery_loadout, 0), player.battery_max)
+    player.battery_loadout = resolved_loadout
+
+    message_prefix = "已更新出门电量" if player.current_state == PlayerState.HOME else "已更新下次出门电量"
+    return {
+        "message": f"{message_prefix}为 {resolved_loadout} 点",
+        "battery_loadout": resolved_loadout,
+    }
 
 
 async def do_return_home(
@@ -1210,7 +1316,7 @@ async def do_report_bird_art_issue(
             issue_type,
             description,
         )
-    except (ValueError, LLMEngineError) as exc:
+    except ValueError as exc:
         raise GameActionError(str(exc)) from exc
 
 
@@ -1294,7 +1400,7 @@ async def do_get_admin_data(
     player = await _get_player(player_id, session)
     _require_admin(player)
 
-    birds = []
+    birds: list[dict[str, Any]] = []
     for bird in sorted(game_data.birds.values(), key=lambda item: item.name_cn):
         birds.append({
             "id": bird.id,
@@ -1593,10 +1699,7 @@ async def do_purchase_item(
             _recalculate_supply_limits(player)
             player.battery_current = min(player.battery_max, player.battery_current + bonus)
         if "food_bonus" in item.stats:
-            player.food_current = min(
-                player.food_max,
-                player.food_current + int(item.stats["food_bonus"]),
-            )
+            player.food_current += int(item.stats["food_bonus"])
     elif item.slot == "hard_drive":
         target_capacity = int(item.stats.get("hard_drive_capacity", 0))
         player.hard_drive_capacity = max(player.hard_drive_capacity, target_capacity)
@@ -1606,6 +1709,39 @@ async def do_purchase_item(
     return {
         "message": f"已购买 {item.name_cn}",
         "item_id": item.id,
+    }
+
+
+async def do_sell_item(
+    session: AsyncSession,
+    player_id: int,
+    item_id: str,
+) -> dict[str, Any]:
+    """Sell an owned unequipped equipment item back to the shop for half price."""
+    player = await _get_player(player_id, session)
+    item = game_data.equipment.get(item_id)
+    if item is None:
+        raise GameActionError("Item not found")
+    if item.slot not in EQUIPMENT_SLOTS:
+        raise GameActionError("Only equipment items can be sold")
+    if item.id in STARTER_EQUIPMENT_IDS:
+        raise GameActionError("Starter equipment cannot be sold")
+
+    owned_equipment_ids = _get_owned_equipment_ids(player)
+    if item.id not in owned_equipment_ids:
+        raise GameActionError("You do not own this item")
+    if _get_equipped_item_id(player, item.slot) == item.id:
+        raise GameActionError("Equipped items cannot be sold")
+
+    sell_price = _get_equipment_sell_price(item.price)
+    owned_equipment_ids.remove(item.id)
+    player.owned_equipment = _serialize_csv_values(owned_equipment_ids)
+    player.money += sell_price
+
+    return {
+        "message": f"已出售 {item.name_cn}，获得 {sell_price} 金",
+        "item_id": item.id,
+        "sell_price": sell_price,
     }
 
 
@@ -1890,6 +2026,10 @@ async def do_get_inventory(
             "display_name": stack.display_name,
             "iucn_level": bird.iucn_level if bird else "LC",
             "region_id": stack.region_id,
+            "capture_location_name": _get_location_display_name(
+                stack.location_id,
+                region_id=stack.region_id,
+            ),
             "quality": stack.quality,
             "rarity_score": _ensure_stack_rarity_score(stack),
             "like_value": stack.like_value,

@@ -6,7 +6,7 @@ import { usePlayerStore } from '../stores/playerStore'
 import { api } from '../services/api'
 import { HOME_REGION_NAMES, formatCarryWeight, formatStorage } from '../types'
 import type { HomeData, HomeRegion } from '../types'
-import { House, Car, Camera, BatteryFull, CookingPot, HardDrive, ThumbsUp, Coins, MapTrifold, Bird, CheckCircle, Backpack } from '@phosphor-icons/react'
+import { House, Car, Camera, BatteryFull, CookingPot, HardDrive, ThumbsUp, Coins, MapTrifold, Bird, CheckCircle, Backpack, MapPin } from '@phosphor-icons/react'
 import './HomePage.css'
 
 const STATE_LABELS: Record<string, { icon: React.ReactNode; label: string }> = {
@@ -145,7 +145,19 @@ export default function HomePage() {
   const transitProgress = hasTransitWindow ? Math.min(100, Math.max(0, (transitElapsedMs / transitTotalMs) * 100)) : 0
   const transitStatusLabel = player.current_state === 'returning' ? '返程进度' : '旅途进度'
   const transitArrivalLabel = player.current_state === 'returning' ? '预计回家' : '预计到达'
+  const statusLocationLabel = player.current_state === 'traveling'
+    ? '目的地'
+    : player.current_state === 'shooting'
+      ? '当前拍摄地'
+      : null
+  const statusLocationName = player.current_location_name ?? player.current_location_id
   const carryProgress = Math.min(100, Math.max(0, player.carry_load_ratio * 100))
+  const safeFoodMax = Math.max(player.food_max, 1)
+  const baseFoodCurrent = Math.min(player.food_current, player.food_max)
+  const foodBasePercent = Math.min(100, Math.max(0, (baseFoodCurrent / safeFoodMax) * 100))
+  const foodOverflowPercent = player.food_current > player.food_max
+    ? Math.min(100, Math.max(0, ((player.food_current - player.food_max) / safeFoodMax) * 100))
+    : 0
 
   const handleShootNearby = async () => {
     try {
@@ -181,6 +193,13 @@ export default function HomePage() {
             {HOME_REGION_NAMES[player.home_region as HomeRegion] ?? player.home_region}
           </span>
         </div>
+
+        {statusLocationLabel && statusLocationName && (
+          <div className="status-location-banner">
+            <span className="status-location-label"><MapPin weight="bold" size={14} /> {statusLocationLabel}</span>
+            <strong>{statusLocationName}</strong>
+          </div>
+        )}
 
         {isTransit && (
           <div className="travel-progress-panel">
@@ -221,10 +240,18 @@ export default function HomePage() {
             </div>
             <div className="supply-bar">
               <span className="supply-label"><CookingPot weight="bold" size={14} /> 食物</span>
-              <div className="supply-track">
+              <div className="supply-track supply-track-food">
+                {foodOverflowPercent > 0 && (
+                  <div className="supply-overcap-track" aria-hidden="true">
+                    <div
+                      className="supply-overcap-fill"
+                      style={{ width: `${foodOverflowPercent}%` }}
+                    />
+                  </div>
+                )}
                 <div
                   className="supply-fill food"
-                  style={{ width: `${(player.food_current / player.food_max) * 100}%` }}
+                  style={{ width: `${foodBasePercent}%` }}
                 />
               </div>
               <span className="supply-value">{player.food_current}/{player.food_max}</span>

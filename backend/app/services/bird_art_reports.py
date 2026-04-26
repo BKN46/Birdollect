@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+import logging
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +25,9 @@ from app.services.game_data import BirdInfo, BirdInfoReport, game_data
 from app.services.llm_engine import LLMImagePart, LLMMessage, LLMTextPart, query_llm_json
 
 
+logger = logging.getLogger(__name__)
+
+
 ISSUE_TYPE_LABELS: dict[str, str] = {
     "bird_traits": "错误鸟类特征",
     "behavior": "错误行为",
@@ -33,11 +37,19 @@ ISSUE_TYPE_LABELS: dict[str, str] = {
 }
 
 DAILY_BIRD_ART_ISSUE_REPORT_LIMIT = 5
+BIRD_ART_REPORT_STATUS_QUEUED = "queued"
+BIRD_ART_REPORT_STATUS_RUNNING = "running"
+BIRD_ART_REPORT_STATUS_DONE = "done"
+BIRD_ART_REPORT_STATUS_FAILED = "failed"
 
 
 def get_bird_info_path(bird_id: str) -> Path:
     """Return the JSON path that stores prompt guidance for one bird."""
     return get_settings().data_dir / "birds" / bird_id / "info.json"
+
+
+def _build_asset_key(bird_id: str, behavior_id: str, template_number: int) -> str:
+    return f"{bird_id}-{behavior_id}-{template_number}"
 
 
 def _dedupe_strings(values: list[str]) -> list[str]:
@@ -59,7 +71,12 @@ def _coerce_string(value: Any) -> str:
 def _coerce_string_list(value: Any) -> list[str]:
     if not isinstance(value, list):
         return []
-    return _dedupe_strings([item for item in value if isinstance(item, str)])
+    items = cast(list[object], value)
+    strings: list[str] = []
+    for item in items:
+        if isinstance(item, str):
+            strings.append(item)
+    return _dedupe_strings(strings)
 
 
 def _build_issue_analysis_messages(
@@ -199,8 +216,11 @@ async def report_bird_art_issue(
     issue_type: str,
     description: str,
 ) -> dict[str, Any]:
-    """Analyze a reported card-art issue, persist bird guidance, and queue a rerender."""
+    """Accept a reported card-art issue and enqueue it for async processing."""
+    settings = get_settings()
     normalized_description = description.strip()
+    if not settings.llm_enabled:
+        raise ValueError("图片纠错分析功能暂未开启")
     if bird_id not in game_data.birds:
         raise ValueError("Unknown bird id")
     if behavior_id not in game_data.behaviors:
@@ -221,6 +241,7 @@ async def report_bird_art_issue(
             f"今天最多只能提交 {DAILY_BIRD_ART_ISSUE_REPORT_LIMIT} 条图片错误报告，请明天再来提交"
         )
 
+    existing_info = game_data.bird_info.get(bird_id)
     session.add(BirdArtIssueReport(
         player_id=player.id,
         bird_id=bird_id,
@@ -228,45 +249,121 @@ async def report_bird_art_issue(
         template_number=template_number,
         issue_type=issue_type,
         description=normalized_description,
+        status=BIRD_ART_REPORT_STATUS_QUEUED,
         reported_at=now,
     ))
-
-    image_path = get_art_file_path(bird_id, behavior_id, template_number)
-    image_bytes = image_path.read_bytes()
-    analysis = await query_llm_json(
-        _build_issue_analysis_messages(
-            player,
-            bird_id,
-            behavior_id,
-            template_number,
-            issue_type,
-            normalized_description,
-            image_bytes,
-        )
-    )
-    bird_info = _merge_bird_info(
-        bird_id,
-        issue_type,
-        normalized_description,
-        behavior_id,
-        template_number,
-        player.username,
-        analysis,
-    )
-    _write_bird_info(bird_info)
-    game_data.reload_bird_info(bird_id)
-
-    asset = await queue_card_art_regeneration(
-        session,
-        bird_id,
-        behavior_id,
-        template_number,
-        build_card_art_prompt(bird_id, behavior_id),
-    )
     return {
-        "message": f"已提交 {game_data.birds[bird_id].name_cn} 的图片问题，请等待后台分析并重新生成图片",
-        "asset_key": asset.asset_key,
+        "message": f"已提交 {game_data.birds[bird_id].name_cn} 的图片问题，后台将异步分析并重新生成图片",
+        "asset_key": _build_asset_key(bird_id, behavior_id, template_number),
         "bird_id": bird_id,
-        "prompt_hint": bird_info.prompt_hint,
-        "traits_saved": len(bird_info.key_traits),
+        "prompt_hint": existing_info.prompt_hint if existing_info else "",
+        "traits_saved": len(existing_info.key_traits) if existing_info else 0,
     }
+
+
+
+async def process_bird_art_issue_reports(session: AsyncSession) -> int:
+    """Analyze one queued bird-art issue report and enqueue a rerender."""
+    settings = get_settings()
+    if not settings.llm_enabled:
+        return 0
+
+    result = await session.execute(
+        select(BirdArtIssueReport)
+        .where(BirdArtIssueReport.status == BIRD_ART_REPORT_STATUS_QUEUED)
+        .order_by(BirdArtIssueReport.reported_at, BirdArtIssueReport.id)
+        .limit(1)
+    )
+    report = result.scalar_one_or_none()
+    if report is None:
+        return 0
+
+    report.status = BIRD_ART_REPORT_STATUS_RUNNING
+    report.error_message = None
+    await session.commit()
+
+    try:
+        player_result = await session.execute(
+            select(Player).where(Player.id == report.player_id)
+        )
+        player = player_result.scalar_one_or_none()
+        if player is None:
+            raise ValueError("Reporting player no longer exists")
+        if not art_file_exists(report.bird_id, report.behavior_id, report.template_number):
+            raise ValueError("The selected image is not ready yet")
+
+        image_path = get_art_file_path(report.bird_id, report.behavior_id, report.template_number)
+        image_bytes = image_path.read_bytes()
+        normalized_description = report.description.strip()
+        analysis = await query_llm_json(
+            _build_issue_analysis_messages(
+                player,
+                report.bird_id,
+                report.behavior_id,
+                report.template_number,
+                report.issue_type,
+                normalized_description,
+                image_bytes,
+            )
+        )
+        bird_info = _merge_bird_info(
+            report.bird_id,
+            report.issue_type,
+            normalized_description,
+            report.behavior_id,
+            report.template_number,
+            player.username,
+            analysis,
+        )
+        _write_bird_info(bird_info)
+        game_data.reload_bird_info(report.bird_id)
+
+        asset = await queue_card_art_regeneration(
+            session,
+            report.bird_id,
+            report.behavior_id,
+            report.template_number,
+            build_card_art_prompt(report.bird_id, report.behavior_id),
+        )
+        report.status = BIRD_ART_REPORT_STATUS_DONE
+        report.error_message = None
+        report.processed_at = datetime.now(UTC).replace(tzinfo=None)
+        await session.commit()
+        logger.info(
+            "Processed bird art issue report %d and queued rerender for %s",
+            report.id,
+            asset.asset_key,
+        )
+    except Exception:
+        await session.rollback()
+        report.status = BIRD_ART_REPORT_STATUS_FAILED
+        report.error_message = "图片纠错分析失败，请稍后重试"
+        report.processed_at = datetime.now(UTC).replace(tzinfo=None)
+        await session.commit()
+        logger.exception("Bird art issue report %d processing failed", report.id)
+
+    return 1
+
+
+async def retry_failed_bird_art_issue_reports(session: AsyncSession) -> int:
+    """Reset failed bird-art issue reports so the AI loop can retry them later."""
+    settings = get_settings()
+    if not settings.llm_enabled:
+        return 0
+
+    result = await session.execute(
+        select(BirdArtIssueReport)
+        .where(BirdArtIssueReport.status == BIRD_ART_REPORT_STATUS_FAILED)
+        .order_by(BirdArtIssueReport.reported_at)
+    )
+    reports = result.scalars().all()
+    count = 0
+    for report in reports:
+        report.status = BIRD_ART_REPORT_STATUS_QUEUED
+        report.error_message = None
+        report.processed_at = None
+        count += 1
+
+    if count > 0:
+        logger.info("Requeued %d failed bird art issue reports", count)
+    return count

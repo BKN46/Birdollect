@@ -605,6 +605,14 @@
   color: var(--color-text);
 }
 
+.inventory-lightbox-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
 .inventory-lightbox-story {
   padding: 10px 12px;
   border-radius: var(--radius-md);

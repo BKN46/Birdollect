@@ -1,0 +1,30 @@
+{
+  "bird_id": "brown_headed_gull",
+  "bird_name_cn": "棕头鸥",
+  "appearance_summary": "成鸟繁殖羽嘴应为深红色，图中黄色嘴不符合物种特征",
+  "key_traits": [
+    "深红色嘴",
+    "棕褐色头",
+    "红色脚"
+  ],
+  "prompt_hint": "棕头鸥成鸟，繁殖羽，头部深棕褐色，嘴全深红色（非黄色），脚鲜红色，停栖于枯枝，身体呈灰白色，翅膀覆羽浅灰色，飞羽末端黑色",
+  "behavior_notes": {},
+  "updated_at": "2026-04-18T06:42:34.328254+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-04-18T06:42:34.328204+00:00",
+      "reporter": "qq295876424",
+      "issue_type": "bird_traits",
+      "description": "成鸟嘴应该是全深红的",
+      "behavior_id": "perching",
+      "template_number": 1,
+      "image_file": "perching-1.png",
+      "analysis_summary": "玩家指正正确，棕头鸥成鸟嘴色应为深红色，当前图片绘制为黄色嘴（近基部带红点），属于形态特征错误，需修正为通体深红的嘴部颜色",
+      "extracted_traits": [
+        "深红色嘴",
+        "棕褐色头",
+        "红色脚"
+      ]
+    }
+  ]
+}

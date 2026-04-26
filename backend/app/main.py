@@ -26,6 +26,7 @@ from app.services.tick_state import get_next_tick_at, initialize_next_tick, mark
 from app.services.ws_manager import ws_manager
 from app.services.encounter import calculate_card_rarity_score, process_tick
 from app.services.card_art import ensure_card_art, process_render_jobs, retry_failed_jobs, retry_stale_jobs
+from app.services.bird_art_reports import process_bird_art_issue_reports, retry_failed_bird_art_issue_reports
 from app.services.card_story import ensure_card_story_state, process_card_story_jobs, retry_failed_card_story_jobs
 from app.services.equipment_art import process_equipment_render_jobs, retry_failed_equipment_jobs
 from app.services.game_actions import (
@@ -365,8 +366,11 @@ async def art_render_loop() -> None:
                         await retry_failed_jobs(session)
                         await retry_failed_equipment_jobs(session)
                     if settings.llm_enabled:
+                        await retry_failed_bird_art_issue_reports(session)
                         await retry_failed_card_story_jobs(session)
                     last_failed_retry_at = now
+                if settings.llm_enabled:
+                    await process_bird_art_issue_reports(session)
                 if settings.ai_image_enabled:
                     await process_render_jobs(session)
                     await process_equipment_render_jobs(session)

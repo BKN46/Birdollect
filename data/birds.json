@@ -380,7 +380,7 @@
     "encyclopedia_url": "https://baike.baidu.com/search/word?word=朱鹮%20Nipponia%20nippon",
     "regions": ["central"],
     "locations": ["wetland"],
-    "iucn_level": "EN",
+    "iucn_level": "CR",
     "gameplay_rarity": "legendary",
     "body_size": 3.5,
     "alertness": 0.7,

@@ -8,6 +8,7 @@ const SESSION_STORAGE_KEY = 'birdollect_session'
 
 type PlayerWithOptionalShootingProfile = Omit<Player, 'shooting_profile'> & {
   shooting_profile?: Partial<ShootingProfile>
+  battery_loadout?: number
 }
 
 function normalizePlayer(player: PlayerWithOptionalShootingProfile): Player {
@@ -15,6 +16,9 @@ function normalizePlayer(player: PlayerWithOptionalShootingProfile): Player {
 
   return {
     ...player,
+    battery_loadout: typeof player.battery_loadout === 'number'
+      ? player.battery_loadout
+      : player.battery_max,
     shooting_profile: {
       attributes: Array.isArray(shootingProfile?.attributes) ? shootingProfile.attributes : [],
       rarity_distribution: Array.isArray(shootingProfile?.rarity_distribution)

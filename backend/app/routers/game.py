@@ -19,6 +19,8 @@ from app.services.game_actions import (
     do_get_rankings,
     do_get_regions,
     do_get_status,
+    do_set_battery_loadout,
+    do_sell_item,
     do_return_home,
     do_sell_cards,
     do_shoot_nearby,
@@ -48,6 +50,18 @@ class ToggleCardLockRequest(BaseModel):
 
     stack_id: int
     is_locked: bool
+
+
+class SellItemRequest(BaseModel):
+    """Request to sell an owned equipment item."""
+
+    item_id: str
+
+
+class BatteryLoadoutRequest(BaseModel):
+    """Request to update the preferred departure battery amount."""
+
+    battery_loadout: int
 
 
 class TravelResponse(BaseModel):
@@ -85,6 +99,21 @@ class ToggleCardLockResponse(BaseModel):
     message: str
     stack_id: int
     is_locked: bool
+
+
+class SellItemResponse(BaseModel):
+    """Response after selling an equipment item."""
+
+    message: str
+    item_id: str
+    sell_price: int
+
+
+class BatteryLoadoutResponse(BaseModel):
+    """Response after updating the preferred battery loadout."""
+
+    message: str
+    battery_loadout: int
 
 
 @router.post("/travel", response_model=TravelResponse)
@@ -162,6 +191,34 @@ async def toggle_card_lock(
     try:
         result = await do_toggle_card_lock(db, player_id, req.stack_id, req.is_locked)
         return ToggleCardLockResponse(**result)
+    except GameActionError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message) from e
+
+
+@router.post("/sell-item", response_model=SellItemResponse)
+async def sell_item(
+    req: SellItemRequest,
+    player_id: int = 1,  # TODO: Replace with auth dependency
+    db: AsyncSession = Depends(get_db),
+) -> SellItemResponse:
+    """Sell an owned unequipped equipment item back to the shop for half price."""
+    try:
+        result = await do_sell_item(db, player_id, req.item_id)
+        return SellItemResponse(**result)
+    except GameActionError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message) from e
+
+
+@router.post("/battery-loadout", response_model=BatteryLoadoutResponse)
+async def set_battery_loadout(
+    req: BatteryLoadoutRequest,
+    player_id: int = 1,  # TODO: Replace with auth dependency
+    db: AsyncSession = Depends(get_db),
+) -> BatteryLoadoutResponse:
+    """Update the player's preferred battery amount for the next departure."""
+    try:
+        result = await do_set_battery_loadout(db, player_id, req.battery_loadout)
+        return BatteryLoadoutResponse(**result)
     except GameActionError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=e.message) from e
 

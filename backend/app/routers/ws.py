@@ -38,8 +38,10 @@ from app.services.game_actions import (
     do_get_shop,
     do_get_status,
     do_purchase_item,
+    do_set_battery_loadout,
     do_report_bird_art_issue,
     do_return_home,
+    do_sell_item,
     do_sell_cards,
     do_shoot_nearby,
     do_sync,
@@ -57,7 +59,9 @@ _STATE_CHANGING_ACTIONS = {
     "shoot_nearby",
     "return_home",
     "sell_cards",
+    "sell_item",
     "purchase_item",
+    "set_battery_loadout",
     "sync",
     "get_home_data",
     "admin_adjust_money",
@@ -68,14 +72,14 @@ _STATE_CHANGING_ACTIONS = {
 
 async def _dispatch_action(
     player_id: int, action: str, data: dict[str, Any]
-) -> tuple[dict[str, Any], dict[str, Any] | None]:
+) -> tuple[Any, dict[str, Any] | None]:
     """Execute a game action and return (result_data, player_dict | None).
 
     Raises GameActionError on validation failures.
     """
     # All other actions need a DB session
     async with async_session_factory() as session:
-        result: dict[str, Any]
+        result: Any
         player_dict: dict[str, Any] | None = None
 
         if action == "travel":
@@ -124,6 +128,18 @@ async def _dispatch_action(
                 session,
                 player_id,
                 data.get("item_id", ""),
+            )
+        elif action == "set_battery_loadout":
+            result = await do_set_battery_loadout(
+                session,
+                player_id,
+                int(data.get("battery_loadout", 0)),
+            )
+        elif action == "sell_item":
+            result = await do_sell_item(
+                session,
+                player_id,
+                str(data.get("item_id", "")),
             )
         elif action == "report_bird_art_issue":
             result = await do_report_bird_art_issue(
@@ -212,7 +228,7 @@ async def websocket_endpoint(
 
     Client action types:
         - travel, shoot_nearby, return_home, get_status, get_home_data, get_regions,
-            get_dex, get_rankings, sell_cards, toggle_card_lock, get_inventory, get_shop, purchase_item,
+            get_dex, get_rankings, sell_cards, toggle_card_lock, get_inventory, get_shop, purchase_item, set_battery_loadout, sell_item,
             report_bird_art_issue,
             get_admin_data, admin_adjust_money, admin_add_card, admin_remove_card,
             admin_regenerate_card_art, admin_regenerate_equipment_art, sync

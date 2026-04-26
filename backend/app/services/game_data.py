@@ -115,7 +115,7 @@ class Equipment:
     id: str
     name: str
     name_cn: str
-    slot: str  # camera, lens, clothing, backpack, supply, hard_drive
+    slot: str  # camera, lens, clothing, backpack, vehicle, supply, hard_drive
     tier: int
     price: int
     stats: dict[str, float] = field(default_factory=dict)

@@ -6,7 +6,7 @@ import { usePlayerStore } from '../stores/playerStore'
 import { api } from '../services/api'
 import { IUCN_COLORS, formatPhotoFileSize, formatStorage } from '../types'
 import type { CardStack } from '../types'
-import { Stack, HardDrive, Camera, Image, Heart, Coins, Lock, MagnifyingGlass, X, Copy, WarningCircle } from '@phosphor-icons/react'
+import { Stack, HardDrive, Camera, Image, Heart, Coins, Lock, MagnifyingGlass, X, Copy, WarningCircle, MapPin } from '@phosphor-icons/react'
 import BirdArtIssueDialog, { type BirdArtIssueTarget } from '../components/BirdArtIssueDialog'
 import './InventoryPage.css'
 
@@ -849,6 +849,11 @@ export default function InventoryPage() {
               <p>
                 分类 {formatTaxonomySummary(previewStack)}
               </p>
+              {previewStack.capture_location_name && (
+                <p className="inventory-lightbox-location">
+                  <MapPin weight="bold" size={14} /> 拍摄地点 {previewStack.capture_location_name}
+                </p>
+              )}
               {previewSupportsStory && (
                 <p className={`inventory-lightbox-story ${previewStack?.capture_story_status === 'ready' ? '' : 'is-pending'}`}>
                   {previewStoryText}

@@ -56,6 +56,7 @@ export interface Player {
   home_region: string
   current_state: 'home' | 'traveling' | 'shooting' | 'returning'
   current_location_id: string | null
+  current_location_name: string | null
   transit_started_at: string | null
   transit_arrival_at: string | null
   likes: number
@@ -64,11 +65,13 @@ export interface Player {
   lens_id: string | null
   clothing_id: string | null
   backpack_id: string | null
+  vehicle_id: string | null
   owned_equipment: string[]
   storage_card_capacity: number
   storage_card_used: number
   battery_max: number
   battery_current: number
+  battery_loadout: number
   food_max: number
   food_current: number
   carry_weight: number
@@ -156,6 +159,7 @@ export interface CardStack {
   display_name: string
   iucn_level: string
   region_id: string
+  capture_location_name: string | null
   quality: number
   rarity_score: number
   like_value: number
@@ -339,6 +343,7 @@ export interface ShopItemData {
   slot: string
   tier: number
   price: number
+  sell_price: number
   description: string
   requirements: string[]
   is_equipped: boolean
@@ -346,6 +351,7 @@ export interface ShopItemData {
   affordable: boolean
   requirements_met: boolean
   can_purchase: boolean
+  can_sell: boolean
   image_url: string | null
   image_status: 'preparing' | 'ready'
 }

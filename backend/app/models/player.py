@@ -50,6 +50,7 @@ class Player(Base):
     lens_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     clothing_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     backpack_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    vehicle_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     owned_equipment: Mapped[str] = mapped_column(String(2048), default="")
 
     # Supplies (for expeditions) — storage in MB
@@ -58,6 +59,7 @@ class Player(Base):
     storage_card_bonus: Mapped[int] = mapped_column(Integer, default=0)
     battery_max: Mapped[int] = mapped_column(Integer, default=60)
     battery_current: Mapped[int] = mapped_column(Integer, default=60)
+    battery_loadout: Mapped[int] = mapped_column(Integer, default=60)
     battery_capacity_bonus: Mapped[int] = mapped_column(Integer, default=0)
     food_max: Mapped[int] = mapped_column(Integer, default=60)
     food_current: Mapped[int] = mapped_column(Integer, default=60)

@@ -33,10 +33,6 @@ class LoginRequest(BaseModel):
     password: str
 
 
-class PlayerResponse(BaseModel):
-    """Player data response."""
-
-
 class ShootingProfileAttributeResponse(BaseModel):
     section: str
     key: str
@@ -66,6 +62,7 @@ class PlayerResponse(BaseModel):
     home_region: str
     current_state: str
     current_location_id: str | None
+    current_location_name: str | None
     transit_started_at: str | None
     transit_arrival_at: str | None
     likes: int
@@ -74,11 +71,13 @@ class PlayerResponse(BaseModel):
     lens_id: str | None
     clothing_id: str | None
     backpack_id: str | None
+    vehicle_id: str | None
     owned_equipment: list[str]
     storage_card_capacity: int
     storage_card_used: int
     battery_max: int
     battery_current: int
+    battery_loadout: int
     food_max: int
     food_current: int
     carry_weight: float
@@ -165,6 +164,7 @@ async def register(
         lens_id="lens_starter",
         clothing_id="clothing_starter",
         backpack_id="backpack_starter",
+        vehicle_id=None,
         owned_equipment="backpack_starter,cellphone_basic,clothing_starter,lens_starter",
     )
     db.add(player)

@@ -47,7 +47,10 @@ class BirdArtIssueReport(Base):
     template_number: Mapped[int] = mapped_column(Integer, nullable=False)
     issue_type: Mapped[str] = mapped_column(String(32), nullable=False)
     description: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(20), default="queued", nullable=False)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     reported_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False, index=True)
+    processed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class CardArtAsset(Base):

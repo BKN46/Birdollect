@@ -1,0 +1,98 @@
+{
+  "bird_id": "vinous_throated_parrotbill",
+  "bird_name_cn": "棕头鸦雀",
+  "appearance_summary": "棕头鸦雀典型梳羽姿态，红棕色头顶与灰葡萄色喉部特征准确，但缺失双足支撑",
+  "key_traits": [
+    "头顶红棕色",
+    "喉部灰葡萄色",
+    "短圆翅膀",
+    "上体棕褐色",
+    "下体灰白色",
+    "红棕色头顶",
+    "灰葡萄色喉部",
+    "短而圆的翅膀",
+    "棕褐色上体",
+    "下体偏白",
+    "红棕色蓬松头顶",
+    "短圆翅膀自然半收拢",
+    "棕褐色飞羽带深色羽轴",
+    "可见双足抓握姿态",
+    "短圆翅膀半收拢",
+    "喙梳理翼羽内侧"
+  ],
+  "prompt_hint": "棕头鸦雀，红棕色头顶，灰葡萄色喉部，上体棕褐色下体偏白，短而圆的翅膀自然半收拢微抬，用喙梳理翼羽内侧，羽毛层次分明有渐变，棕褐色飞羽带深色羽轴，双足自然抓握枝条支撑身体，可见爪子细节",
+  "behavior_notes": {
+    "preening": "梳羽时应显现双足，添加自然抓握枝条或支撑的双足姿态，保持身体平衡，不应完全缺失脚部"
+  },
+  "updated_at": "2026-04-23T11:03:25.165744+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-04-19T13:00:57.059265+00:00",
+      "reporter": "旅人",
+      "issue_type": "bird_traits",
+      "description": "翅膀画得不自然？",
+      "behavior_id": "preening",
+      "template_number": 2,
+      "image_file": "preening-2.png",
+      "analysis_summary": "玩家指出翅膀不自然属实，图中翅膀完全展开呈规整扇形不符合棕头鸦雀短圆翅膀的解剖结构，梳羽动作中翅膀应保持自然折叠角度，飞羽需呈现层次分明的叠压关系而非平行排列",
+      "extracted_traits": [
+        "头顶红棕色",
+        "喉部灰葡萄色",
+        "短圆翅膀",
+        "上体棕褐色",
+        "下体灰白色"
+      ]
+    },
+    {
+      "reported_at": "2026-04-20T08:49:55.800439+00:00",
+      "reporter": "mrdown",
+      "issue_type": "bird_traits",
+      "description": "翅膀有问题",
+      "behavior_id": "preening",
+      "template_number": 1,
+      "image_file": "preening-1.png",
+      "analysis_summary": "玩家报告正确，当前图片中翅膀过度展开呈扇形，不符合棕头鸦雀短圆翅膀特征及梳羽时的自然半收拢状态要求",
+      "extracted_traits": [
+        "红棕色头顶",
+        "灰葡萄色喉部",
+        "短而圆的翅膀",
+        "棕褐色上体",
+        "下体偏白"
+      ]
+    },
+    {
+      "reported_at": "2026-04-23T11:00:33.844665+00:00",
+      "reporter": "CheshireMaomao",
+      "issue_type": "anomaly",
+      "description": "这鸟没有脚",
+      "behavior_id": "preening",
+      "template_number": 2,
+      "image_file": "preening-2.png",
+      "analysis_summary": "玩家报告无脚属实，且翅膀展开过度呈扇形，不符合梳羽时自然半收拢状态，需纠正翅膀姿态并补全足部结构",
+      "extracted_traits": [
+        "红棕色蓬松头顶",
+        "灰葡萄色喉部",
+        "短圆翅膀自然半收拢",
+        "棕褐色飞羽带深色羽轴",
+        "可见双足抓握姿态"
+      ]
+    },
+    {
+      "reported_at": "2026-04-23T11:03:25.165699+00:00",
+      "reporter": "CheshireMaomao",
+      "issue_type": "anomaly",
+      "description": "这张鸟也没有有脚",
+      "behavior_id": "preening",
+      "template_number": 1,
+      "image_file": "preening-1.png",
+      "analysis_summary": "确认玩家报告属实，图片中棕头鸦雀确实缺失双足，违反历史动作提示中梳羽时\"需显现双足自然抓握或支撑姿态\"的规范，属明显异常",
+      "extracted_traits": [
+        "红棕色头顶",
+        "灰葡萄色喉部",
+        "短圆翅膀半收拢",
+        "喙梳理翼羽内侧",
+        "双足缺失"
+      ]
+    }
+  ]
+}

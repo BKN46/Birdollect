@@ -117,6 +117,12 @@ export const api = {
   purchaseItem: (item_id: string) =>
     wsRequest<{ message: string; item_id: string }>('purchase_item', { item_id }),
 
+  setBatteryLoadout: (battery_loadout: number) =>
+    wsRequest<{ message: string; battery_loadout: number }>('set_battery_loadout', { battery_loadout }),
+
+  sellItem: (item_id: string) =>
+    wsRequest<{ message: string; item_id: string; sell_price: number }>('sell_item', { item_id }),
+
   reportBirdArtIssue: (
     bird_id: string,
     behavior_id: string,

@@ -2,6 +2,8 @@
 
 from collections.abc import AsyncGenerator
 from importlib import import_module
+import sqlite3
+from typing import cast
 
 from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import (
@@ -35,8 +37,9 @@ engine = create_async_engine(
 
 if _is_sqlite_database_url(settings.database_url):
     @event.listens_for(engine.sync_engine, "connect")
-    def _configure_sqlite_connection(dbapi_connection: object, _connection_record: object) -> None:
-        cursor = dbapi_connection.cursor()
+    def _configure_sqlite_connection(dbapi_connection: object, _connection_record: object) -> None:  # pyright: ignore[reportUnusedFunction]
+        connection = cast(sqlite3.Connection, dbapi_connection)
+        cursor = connection.cursor()
         cursor.execute("PRAGMA journal_mode=WAL")
         cursor.execute("PRAGMA synchronous=NORMAL")
         cursor.execute("PRAGMA busy_timeout=30000")
@@ -64,10 +67,11 @@ async def _ensure_sqlite_column(
     table_name: str,
     column_name: str,
     ddl: str,
-) -> None:
+) -> bool:
     if await _sqlite_column_exists(conn, table_name, column_name):
-        return
+        return False
     await conn.exec_driver_sql(f"ALTER TABLE {table_name} ADD COLUMN {ddl}")
+    return True
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
@@ -90,6 +94,7 @@ async def init_db() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
         await _ensure_sqlite_column(conn, "players", "backpack_id", "backpack_id VARCHAR(64)")
+        await _ensure_sqlite_column(conn, "players", "vehicle_id", "vehicle_id VARCHAR(64)")
         await _ensure_sqlite_column(
             conn,
             "players",
@@ -107,6 +112,12 @@ async def init_db() -> None:
             "players",
             "battery_capacity_bonus",
             "battery_capacity_bonus INTEGER DEFAULT 0 NOT NULL",
+        )
+        battery_loadout_added = await _ensure_sqlite_column(
+            conn,
+            "players",
+            "battery_loadout",
+            "battery_loadout INTEGER",
         )
         await _ensure_sqlite_column(
             conn,
@@ -156,6 +167,24 @@ async def init_db() -> None:
             "capture_story_error",
             "capture_story_error VARCHAR(500)",
         )
+        await _ensure_sqlite_column(
+            conn,
+            "bird_art_issue_reports",
+            "status",
+            "status VARCHAR(20) DEFAULT 'done' NOT NULL",
+        )
+        await _ensure_sqlite_column(
+            conn,
+            "bird_art_issue_reports",
+            "error_message",
+            "error_message TEXT",
+        )
+        await _ensure_sqlite_column(
+            conn,
+            "bird_art_issue_reports",
+            "processed_at",
+            "processed_at DATETIME",
+        )
         await conn.execute(
             text(
                 "UPDATE player_card_stacks SET last_obtained_at = first_obtained_at "
@@ -195,6 +224,48 @@ async def init_db() -> None:
             text(
                 "UPDATE players SET travel_arrivals_total = COALESCE(travel_arrivals_total, 0), "
                 "cross_region_arrivals_total = COALESCE(cross_region_arrivals_total, 0)"
+            )
+        )
+        if battery_loadout_added:
+            await conn.execute(
+                text(
+                    "UPDATE players SET battery_loadout = COALESCE(battery_max, 60)"
+                )
+            )
+        else:
+            await conn.execute(
+                text(
+                    "UPDATE players "
+                    "SET battery_loadout = COALESCE(battery_loadout, battery_max, 60) "
+                    "WHERE battery_loadout IS NULL"
+                )
+            )
+        await conn.execute(
+            text(
+                "UPDATE players "
+                "SET battery_loadout = CASE "
+                "WHEN battery_loadout < 0 THEN 0 "
+                "WHEN battery_loadout > COALESCE(battery_max, 60) THEN COALESCE(battery_max, 60) "
+                "ELSE battery_loadout END"
+            )
+        )
+        await conn.execute(
+            text(
+                "UPDATE bird_art_issue_reports "
+                "SET status = COALESCE(NULLIF(status, ''), 'done')"
+            )
+        )
+        await conn.execute(
+            text(
+                "UPDATE bird_art_issue_reports "
+                "SET processed_at = COALESCE(processed_at, reported_at) "
+                "WHERE status = 'done'"
+            )
+        )
+        await conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_bird_art_issue_reports_status_reported_at "
+                "ON bird_art_issue_reports (status, reported_at)"
             )
         )
         await conn.execute(
