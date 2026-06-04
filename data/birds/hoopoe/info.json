@@ -1,0 +1,34 @@
+{
+  "bird_id": "hoopoe",
+  "bird_name_cn": "戴胜",
+  "appearance_summary": "翅膀飞羽结构及层次排列错误，不符合戴胜实际解剖特征",
+  "key_traits": [
+    "飞羽黑白条纹清晰分层",
+    "翅膀圆宽轮廓",
+    "次级飞羽覆盖初级飞羽",
+    "冠羽扇形带黑斑"
+  ],
+  "prompt_hint": "戴胜，棕褐色身体，头顶扇形冠羽带黑色斑纹，长而微弯的喙，翅膀圆宽且收拢，飞羽黑白相间条纹层次清晰，正侧头用喙梳理翅膀内侧覆羽，姿态自然优雅",
+  "behavior_notes": {
+    "preening": "梳羽时应保持侧头低颈姿态，喙部轻触翅膀内侧或背部羽毛，翅膀自然收拢贴于身体两侧，避免过度展开导致飞羽排列结构失真"
+  },
+  "updated_at": "2026-04-30T09:40:57.587082+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-04-30T09:40:57.587036+00:00",
+      "reporter": "suikaria",
+      "issue_type": "bird_traits",
+      "description": "翅膀结构不对，动作不自然。",
+      "behavior_id": "preening",
+      "template_number": 1,
+      "image_file": "preening-1.png",
+      "analysis_summary": "翅膀飞羽层次结构与排列方式错误，梳羽动作姿态 unnatural，需纠正翅膀解剖结构及行为姿态以符合真实鸟类形态",
+      "extracted_traits": [
+        "飞羽黑白条纹清晰分层",
+        "翅膀圆宽轮廓",
+        "次级飞羽覆盖初级飞羽",
+        "冠羽扇形带黑斑"
+      ]
+    }
+  ]
+}

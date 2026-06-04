@@ -1,0 +1,34 @@
+{
+  "bird_id": "glossy_ibis",
+  "bird_name_cn": "彩鹮",
+  "appearance_summary": "图中彩鹮呈现单一的栗红色调，缺乏该物种特有的多彩金属光泽，颜色表现过于单调且偏红",
+  "key_traits": [
+    "深栗褐色羽毛带金属光泽",
+    "绿色紫色青铜色闪光",
+    "颈部羽毛有深色纵纹",
+    "暗红色细长腿部",
+    "黑色长而下弯的喙"
+  ],
+  "prompt_hint": "深栗褐色或紫褐色羽毛，具有明显的金属光泽和结构色，在不同光线下呈现绿色、紫色、青铜色的闪光效果，颈部羽毛有深色纵纹，暗红色腿，黑色长喙",
+  "behavior_notes": {},
+  "updated_at": "2026-05-03T15:26:00.750388+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-05-03T15:26:00.750289+00:00",
+      "reporter": "CheshireMaomao",
+      "issue_type": "anomaly",
+      "description": "颜色完全错误",
+      "behavior_id": "foraging",
+      "template_number": 3,
+      "image_file": "foraging-3.png",
+      "analysis_summary": "玩家报告颜色完全错误属实，图中鸟类仅为单一红褐色，缺失彩鹮标志性的多彩金属光泽（绿、紫、青铜色）及颈部纵纹，需修正羽毛色彩表现",
+      "extracted_traits": [
+        "深栗褐色羽毛带金属光泽",
+        "绿色紫色青铜色闪光",
+        "颈部羽毛有深色纵纹",
+        "暗红色细长腿部",
+        "黑色长而下弯的喙"
+      ]
+    }
+  ]
+}

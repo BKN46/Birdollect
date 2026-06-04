@@ -1,0 +1,34 @@
+{
+  "bird_id": "black_redstart",
+  "bird_name_cn": "赭红尾鸲",
+  "appearance_summary": "雄鸟通体黑色，尾羽橙红色，飞行时翅膀上应具有明显的白色翼斑（翼镜），图片中翅膀缺少这一关键特征",
+  "key_traits": [
+    "黑色头胸部",
+    "橙红色尾羽",
+    "翅上白色翼斑",
+    "次级飞羽基部白斑"
+  ],
+  "prompt_hint": "赭红尾鸲雄鸟飞行姿态，黑色上半身与头部，明亮的橙红色尾羽呈扇形展开，翅膀展开显示明显的白色翼斑（位于翼上覆羽及次级飞羽基部），脚爪收起，姿态流线",
+  "behavior_notes": {
+    "flying": "飞行时双翅展开呈弧形，翅上白斑清晰可见，尾羽橙红色展开如扇，身体略微倾斜"
+  },
+  "updated_at": "2026-05-09T08:39:56.896939+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-05-09T08:39:56.896882+00:00",
+      "reporter": "suikaria",
+      "issue_type": "anomaly",
+      "description": "翅膀不对。、",
+      "behavior_id": "flying",
+      "template_number": 2,
+      "image_file": "flying-2.png",
+      "analysis_summary": "玩家报告正确，图片中翅膀为纯黑色，缺少赭红尾鸲标志性的白色翼斑（wing patch），该白斑位于翅膀中部，由次级飞羽基部白色形成，是识别该物种的关键特征",
+      "extracted_traits": [
+        "黑色头胸部",
+        "橙红色尾羽",
+        "翅上白色翼斑",
+        "次级飞羽基部白斑"
+      ]
+    }
+  ]
+}

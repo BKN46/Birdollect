@@ -1,0 +1,34 @@
+{
+  "bird_id": "spot_billed_duck",
+  "bird_name_cn": "斑嘴鸭",
+  "appearance_summary": "斑嘴鸭具有黄色喙端带黑斑、白色颈环、褐色体羽及蓝绿色翼镜，游禽特征明显",
+  "key_traits": [
+    "黄色喙带黑斑",
+    "白色颈环",
+    "蓝绿色翼镜",
+    "橙红色腿脚"
+  ],
+  "prompt_hint": "斑嘴鸭侧面站立姿态，黄色喙尖端黑色，颈部具白色环带，褐色羽毛，翅膀可见蓝绿色翼镜带白边，清晰可见的橙红色腿脚，羽毛细节丰富",
+  "behavior_notes": {
+    "courtship": "求偶行为需展示完整的橙红色腿脚，可呈现站立点头或水面梳理羽毛姿态"
+  },
+  "updated_at": "2026-05-19T02:43:36.886213+00:00",
+  "reports": [
+    {
+      "reported_at": "2026-05-19T02:43:36.886187+00:00",
+      "reporter": "kite",
+      "issue_type": "bird_traits",
+      "description": "没腿",
+      "behavior_id": "courtship",
+      "template_number": 1,
+      "image_file": "courtship-1.png",
+      "analysis_summary": "当前图片遗漏了斑嘴鸭应有的橙红色腿脚，作为游禽必须具备完整的下肢结构以支撑求偶展示行为",
+      "extracted_traits": [
+        "黄色喙带黑斑",
+        "白色颈环",
+        "蓝绿色翼镜",
+        "橙红色腿脚"
+      ]
+    }
+  ]
+}
