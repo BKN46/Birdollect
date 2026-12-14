@@ -13,22 +13,5 @@
     "courtship": "求偶行为需展示完整的橙红色腿脚，可呈现站立点头或水面梳理羽毛姿态"
   },
   "updated_at": "2026-05-19T02:43:36.886213+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-05-19T02:43:36.886187+00:00",
-      "reporter": "kite",
-      "issue_type": "bird_traits",
-      "description": "没腿",
-      "behavior_id": "courtship",
-      "template_number": 1,
-      "image_file": "courtship-1.png",
-      "analysis_summary": "当前图片遗漏了斑嘴鸭应有的橙红色腿脚，作为游禽必须具备完整的下肢结构以支撑求偶展示行为",
-      "extracted_traits": [
-        "黄色喙带黑斑",
-        "白色颈环",
-        "蓝绿色翼镜",
-        "橙红色腿脚"
-      ]
-    }
-  ]
+  "reports": []
 }

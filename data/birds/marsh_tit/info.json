@@ -14,23 +14,5 @@
     "preening": "梳羽时翅膀应保持生理自然角度，半开状态贴近身体侧面，肩部和腕部关节呈柔和曲线过渡，避免呈现脱臼、扭曲或生硬展开姿态"
   },
   "updated_at": "2026-04-17T09:54:46.963136+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-17T09:54:46.963083+00:00",
-      "reporter": "BKN",
-      "issue_type": "anomaly",
-      "description": "翅膀明显有问题",
-      "behavior_id": "preening",
-      "template_number": 1,
-      "image_file": "preening-1.png",
-      "analysis_summary": "画面右侧翅膀（靠近鸟喙侧）展开过于僵硬平直，与躯干连接处解剖结构异常，疑似关节位置错误或翅膀基部缺失自然肌肉过渡，需修正为更贴合身体的自然半开梳理姿态",
-      "extracted_traits": [
-        "黑色头顶",
-        "白色脸颊",
-        "黑色领斑",
-        "灰褐色背部",
-        "小巧体型"
-      ]
-    }
-  ]
+  "reports": []
 }

@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from secrets import token_urlsafe
 
 from pydantic_settings import BaseSettings
 
@@ -15,7 +16,7 @@ class Settings(BaseSettings):
     # Application
     app_name: str = "Birdollect"
     debug: bool = False
-    secret_key: str = "change-me-in-production"
+    secret_key: str = token_urlsafe(32)
 
     # Database
     database_url: str = "sqlite+aiosqlite:///./birdollect.db"

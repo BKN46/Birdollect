@@ -15,24 +15,5 @@
     "courtship": "求偶时雄鸟会抬头挺胸，颈部伸直，翅膀微微上翘展示绿色翼镜，头部做上下点动动作，双脚站立或游动姿态需完整可见"
   },
   "updated_at": "2026-04-17T01:07:34.333219+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-17T01:07:34.333168+00:00",
-      "reporter": "qq295876424",
-      "issue_type": "bird_traits",
-      "description": "脚看不到",
-      "behavior_id": "courtship",
-      "template_number": 1,
-      "image_file": "courtship-1.png",
-      "analysis_summary": "玩家指出图像中脚部不可见，绿翅鸭的黄色腿脚是重要识别特征，在绘图时必须完整呈现脚部形态和颜色",
-      "extracted_traits": [
-        "栗色头部带深色过眼纹",
-        "黄色喙部",
-        "白色颈环",
-        "绿色翼镜（二级飞羽）",
-        "灰褐色带细纹的胸腹",
-        "黄色腿脚"
-      ]
-    }
-  ]
+  "reports": []
 }

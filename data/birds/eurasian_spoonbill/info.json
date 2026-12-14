@@ -14,23 +14,5 @@
     "courtship": "求偶时成对进行点头、展翅展示、互相理羽等行为，黄色嘴部和冠羽是重要的视觉展示特征"
   },
   "updated_at": "2026-04-29T05:58:35.428762+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-29T05:58:35.428711+00:00",
-      "reporter": "ArcherWS",
-      "issue_type": "bird_traits",
-      "description": "嘴末端没有凹陷，且应为黄色。",
-      "behavior_id": "courtship",
-      "template_number": 3,
-      "image_file": "courtship-3.png",
-      "analysis_summary": "玩家指出的嘴部形态错误（末端应有匙状凹陷）和颜色错误（繁殖期应为黄色）属实，需修正嘴部特征以符合白琵鹭物种鉴别特征",
-      "extracted_traits": [
-        "嘴长而扁平末端呈匙状凹陷",
-        "繁殖期嘴部为黄色",
-        "全身羽毛白色",
-        "黑色细长腿",
-        "繁殖期具黄色冠羽"
-      ]
-    }
-  ]
+  "reports": []
 }

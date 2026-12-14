@@ -29,8 +29,8 @@ from app.services.ws_manager import ws_manager
 
 logger = logging.getLogger(__name__)
 
-DOUBAO_MODEL = "doubao-seedream-5-0-260128"
-DOUBAO_IMAGE_SIZE = "2400x1600"
+DOUBAO_MODEL = "doubao-seedream-4-0-260415"
+DOUBAO_IMAGE_SIZE = "2K"
 OUTPUT_IMAGE_SIZE = (600, 400)
 STALE_RENDER_JOB_TIMEOUT = timedelta(minutes=5)
 

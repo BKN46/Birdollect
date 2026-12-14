@@ -3,6 +3,7 @@
 ## Overview
 
 The backend is a FastAPI application with async SQLAlchemy 2 and SQLite.
+Use a unique `BIRDOLLECT_SECRET_KEY` in deployment. The fallback is generated per process for local use.
 It runs three background loops:
 
 1. **Tick Loop** (every 60s): Processes shooting settlements for all active players, records immutable photo captures, auto-awards daily-bird / achievement rewards, and pushes reward events plus refreshed player snapshots
@@ -91,7 +92,8 @@ only the matching websocket can remove itself from the registry. Duplicate-sessi
 
 ## AI Generation Pipeline
 
-- Card art and equipment art generation both use the Doubao Seedream API (async via httpx)
+- Card art and equipment art generation both use Doubao Seedream 4.0 (async via httpx), requesting 2K images with multi-image generation disabled
+- `BIRDOLLECT_AI_IMAGE_ENABLED=false` stops card and equipment rendering and pauses image correction submissions and processing. Existing images remain available.
 - `CardArtAsset` / `EquipmentArtAsset` track per-image render status (preparing/ready/failed); no URL stored in DB
 - Render jobs are queued separately for cards and equipment, then processed by the shared AI loop
 - Gold-and-above card stacks also queue a short LLM-written capture vignette; text is stored directly on `PlayerCardStack` rather than in a separate asset table

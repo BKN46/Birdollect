@@ -15,24 +15,5 @@
     "preening": "梳羽动作时应显露抓握支撑物的黑色脚爪，当前绘图遗漏脚部结构"
   },
   "updated_at": "2026-04-17T00:13:50.065614+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-17T00:13:50.065577+00:00",
-      "reporter": "qq295876424",
-      "issue_type": "bird_traits",
-      "description": "没有脚",
-      "behavior_id": "preening",
-      "template_number": 3,
-      "image_file": "preening-3.png",
-      "analysis_summary": "玩家报告正确，绘图缺失红嘴相思鸟应有的黑色脚爪，需补充脚部以符合鸟类形态特征",
-      "extracted_traits": [
-        "红色喙",
-        "橄榄绿色上体",
-        "黄色喉部",
-        "橙黄色胸部",
-        "翅膀白色翼斑",
-        "黑色脚爪"
-      ]
-    }
-  ]
+  "reports": []
 }

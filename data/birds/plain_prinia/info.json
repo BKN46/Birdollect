@@ -14,23 +14,5 @@
     "singing": "鸣唱时张口昂首，喉部微颤，身体直立挺拔，尾羽可能上翘"
   },
   "updated_at": "2026-04-15T05:29:55.579153+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-15T05:29:55.579103+00:00",
-      "reporter": "猢狲",
-      "issue_type": "bird_traits",
-      "description": "没有脚",
-      "behavior_id": "singing",
-      "template_number": 3,
-      "image_file": "singing-3.png",
-      "analysis_summary": "图片缺失双脚，纯色山鹪莺作为栖息于草丛的鸟类，应有细弱的双腿用于抓握支撑，当前绘图不符合实际形态特征",
-      "extracted_traits": [
-        "通体黄褐色或橄榄褐色",
-        "长而渐尖的尾羽",
-        "浅色喉部与腹部",
-        "黑色短细喙",
-        "肉色或淡褐色细弱双脚"
-      ]
-    }
-  ]
+  "reports": []
 }

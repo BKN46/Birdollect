@@ -32,7 +32,7 @@ Mobile-first responsive design with warm, paper-like visual theme.
 
 - `Layout`: App shell with fixed header, countdown ring, and bottom navigation
 - `BirdArtIssueDialog`: Reusable body-portal report form used by inventory and dex flows to choose a generated image, classify the problem, and submit it for backend correction/regeneration without inheriting parent modal clipping
-- `LoginNoticeDialog`: Optional login-time announcement/update-log modal that loads `/tmp/notices.json` from `frontend/static/tmp`, supports accompanying images, and persists per-notice "don't show again" dismissals in localStorage
+- `LoginNoticeDialog`: Login-time announcement modal that loads the tracked shutdown notice from `frontend/static/tmp/notices.json` at `/tmp/notices.json`, supports accompanying images, and persists per-notice "don't show again" dismissals in localStorage
 
 ### `src/pages/`
 

@@ -19,40 +19,5 @@
     "courtship": "求偶展示时仅使用一对翅膀进行半展或振翅动作，严禁出现第三只翅膀或多翼结构，保持标准鸟类双翼形态"
   },
   "updated_at": "2026-04-19T03:28:29.918530+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-19T03:26:56.084959+00:00",
-      "reporter": "Sleepyyy",
-      "issue_type": "bird_traits",
-      "description": "翅膀太多",
-      "behavior_id": "courtship",
-      "template_number": 2,
-      "image_file": "courtship-2.png",
-      "analysis_summary": "本次报错为典型的形态结构错误，红肉垂麦鸡作为鸻形目鸟类，解剖学上仅具有一对翅膀（两翼），图片中呈现\"翅膀太多\"属于AI生成的多肢体症（polydactyly/polymelia），需严格纠正为正常的双翼结构，确保鸟类基础形态符合生物学事实",
-      "extracted_traits": [
-        "一对翅膀",
-        "左右各一",
-        "正常双翼结构",
-        "无多余翅膀",
-        "翅膀数量正确"
-      ]
-    },
-    {
-      "reported_at": "2026-04-19T03:28:29.918438+00:00",
-      "reporter": "Sleepyyy",
-      "issue_type": "bird_traits",
-      "description": "翅膀太多",
-      "behavior_id": "courtship",
-      "template_number": 2,
-      "image_file": "courtship-2.png",
-      "analysis_summary": "当前图片翅膀数量正确（一对两翼），玩家可能误解展翅姿态或指历史错误。需严格限定仅有一对翅膀，避免AI生成多翼畸形",
-      "extracted_traits": [
-        "一对翅膀（左右两翼）",
-        "红色肉垂明显",
-        "黑白相间头部",
-        "灰褐色背羽白色腹羽",
-        "双翼半展姿态"
-      ]
-    }
-  ]
+  "reports": []
 }

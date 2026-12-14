@@ -13,22 +13,5 @@
     "flying": "飞行时双翅展开呈弧形，翅上白斑清晰可见，尾羽橙红色展开如扇，身体略微倾斜"
   },
   "updated_at": "2026-05-09T08:39:56.896939+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-05-09T08:39:56.896882+00:00",
-      "reporter": "suikaria",
-      "issue_type": "anomaly",
-      "description": "翅膀不对。、",
-      "behavior_id": "flying",
-      "template_number": 2,
-      "image_file": "flying-2.png",
-      "analysis_summary": "玩家报告正确，图片中翅膀为纯黑色，缺少赭红尾鸲标志性的白色翼斑（wing patch），该白斑位于翅膀中部，由次级飞羽基部白色形成，是识别该物种的关键特征",
-      "extracted_traits": [
-        "黑色头胸部",
-        "橙红色尾羽",
-        "翅上白色翼斑",
-        "次级飞羽基部白斑"
-      ]
-    }
-  ]
+  "reports": []
 }

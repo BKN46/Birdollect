@@ -14,23 +14,5 @@
     "perching": "大白鹭确实会站立于树枝上，尤其在繁殖期集群筑巢或夜间高处栖息时常见，此行为符合其自然习性"
   },
   "updated_at": "2026-04-19T10:32:39.922931+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-19T10:32:39.922881+00:00",
-      "reporter": "winglye",
-      "issue_type": "bird_traits",
-      "description": "大白鹭一般不站在树枝上",
-      "behavior_id": "perching",
-      "template_number": 1,
-      "image_file": "perching-1.png",
-      "analysis_summary": "玩家描述有误，大白鹭（Ardea alba）具有树栖习性，常在高大树木上筑巢、栖息及停栖，站立于树枝属于正常行为特征",
-      "extracted_traits": [
-        "全白羽毛",
-        "黄色长喙",
-        "黑色细长腿",
-        "S形弯曲颈部",
-        "繁殖期具细长蓑羽"
-      ]
-    }
-  ]
+  "reports": []
 }

@@ -15,24 +15,5 @@
     "courtship": "求偶时雄鸟应竖起明显凤头（羽冠），头部可能后仰或做出点头动作，身体呈展示性姿态，应完整呈现包括蹼足在内的全身结构，而非截断半身"
   },
   "updated_at": "2026-04-17T00:40:54.185368+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-17T00:40:54.185319+00:00",
-      "reporter": "qq295876424",
-      "issue_type": "bird_traits",
-      "description": "都没有脚",
-      "behavior_id": "courtship",
-      "template_number": 3,
-      "image_file": "courtship-3.png",
-      "analysis_summary": "当前图像缺失凤头潜鸭关键的脚部（蹼足）特征，且静态半身像未能体现求偶行为的动态展示，不符合水禽形态完整性及行为表现要求",
-      "extracted_traits": [
-        "雄鸟黑色明显羽冠",
-        "黑白对比体色",
-        "雌鸟褐色羽冠",
-        "通体褐色羽毛",
-        "蓝灰色喙",
-        "灰色蹼足"
-      ]
-    }
-  ]
+  "reports": []
 }

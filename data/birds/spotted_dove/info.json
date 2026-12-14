@@ -14,23 +14,5 @@
     "foraging": "低头觅食姿态，身体前倾，用两条红色细腿稳定站立支撑，可一脚微抬或双脚并拢，但绝不能出现第三条腿"
   },
   "updated_at": "2026-04-19T09:25:15.423273+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-19T09:25:15.423240+00:00",
-      "reporter": "winglye",
-      "issue_type": "anomaly",
-      "description": "多了一条腿",
-      "behavior_id": "foraging",
-      "template_number": 1,
-      "image_file": "foraging-1.png",
-      "analysis_summary": "经核实，玩家报告的'多了一条腿'属实，图中存在明显的三足形态异常（或腿部位置绘制错误），属于严重的形态结构错误。珠颈斑鸠作为鸟类应仅有双足，需纠正为正常的两条腿结构",
-      "extracted_traits": [
-        "粉褐色体羽",
-        "颈部珍珠状黑白斑纹",
-        "灰蓝色头顶",
-        "红褐色眼睛",
-        "两条红色细腿"
-      ]
-    }
-  ]
+  "reports": []
 }

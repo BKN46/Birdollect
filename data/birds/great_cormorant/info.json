@@ -14,23 +14,5 @@
     "perching": "停栖姿态正确，双足紧握树枝，身体保持直立平衡姿态"
   },
   "updated_at": "2026-04-20T02:56:36.440672+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-20T02:56:36.440642+00:00",
-      "reporter": "qq295876424",
-      "issue_type": "bird_traits",
-      "description": "足部颜色不对，应该为黑色",
-      "behavior_id": "perching",
-      "template_number": 3,
-      "image_file": "perching-3.png",
-      "analysis_summary": "玩家反馈准确，普通鸬鹚成鸟足部应为黑色（繁殖期可能偏灰绿但绝非橙黄），原图将足部误绘为橙黄色，需修正为黑色以符合物种特征",
-      "extracted_traits": [
-        "黑色足",
-        "黑色羽毛带紫绿金属光泽",
-        "长而尖的钩状喙",
-        "黄色喉斑",
-        "停栖于枯枝"
-      ]
-    }
-  ]
+  "reports": []
 }

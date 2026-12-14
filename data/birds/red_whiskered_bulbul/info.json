@@ -14,23 +14,5 @@
     "courtship": "求偶时应为站立枝头、羽冠耸立、身体略微前倾、翅膀半开呈展示状而非僵硬平展，注意翅膀关节转折与羽毛层叠的透视关系，避免飞羽排列过于平面化"
   },
   "updated_at": "2026-04-28T07:40:22.386658+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-28T07:40:22.386621+00:00",
-      "reporter": "suikaria",
-      "issue_type": "bird_traits",
-      "description": "翅膀动作不自然，透视存在问题",
-      "behavior_id": "courtship",
-      "template_number": 3,
-      "image_file": "courtship-3.png",
-      "analysis_summary": "翅膀透视结构错误，飞羽排列平面化且左右不对称，不符合红耳鹎求偶时的自然展翅展示姿态，需修正翅膀关节角度与羽毛立体感",
-      "extracted_traits": [
-        "黑色耸立羽冠",
-        "红白相间耳斑",
-        "褐色覆羽",
-        "白色腹羽",
-        "求偶展示姿态"
-      ]
-    }
-  ]
+  "reports": []
 }

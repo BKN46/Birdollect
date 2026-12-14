@@ -19,40 +19,5 @@
     "courtship": "鹊鸲求偶时应为正常双侧翅膀结构，每侧各有一翼对称生长，雄鸟通过竖起长尾羽、展开尾扇或半开翅膀进行展示，双鸟相对或侧身对视，禁止出现同一侧生长双翼或翅膀数量异常的畸形结构"
   },
   "updated_at": "2026-05-11T14:46:42.695265+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-17T00:40:23.554365+00:00",
-      "reporter": "qq295876424",
-      "issue_type": "bird_traits",
-      "description": "只有1只脚",
-      "behavior_id": "flying",
-      "template_number": 1,
-      "image_file": "flying-1.png",
-      "analysis_summary": "经核实，玩家报告'只有1只脚'的形态错误属实。鹊鸲作为雀形目鹟科鸟类，正常情况下具备两只脚，飞行时虽可能因角度问题一足部分被遮挡，但不应完全缺失。当前图片确实存在单足缺失的形态错误，需修正为双足完整的飞行姿态，符合Copsychus saularis的生物学特征",
-      "extracted_traits": [
-        "黑白相间羽色",
-        "长尾羽",
-        "双足完整",
-        "橙褐色脚爪",
-        "飞行收脚姿态"
-      ]
-    },
-    {
-      "reported_at": "2026-05-11T14:46:42.695194+00:00",
-      "reporter": "CheshireMaomao",
-      "issue_type": "anomaly",
-      "description": "同一侧两个翅膀",
-      "behavior_id": "courtship",
-      "template_number": 3,
-      "image_file": "courtship-3.png",
-      "analysis_summary": "玩家报告的'同一侧两个翅膀'属于明显形态结构异常，正确鹊鸲形态应为身体两侧各有一对称翅膀，共计两翼；当前求偶场景应呈现雌雄双鸟正常对峙姿态，翅膀左右对称分布",
-      "extracted_traits": [
-        "雄性黑白色羽装",
-        "雌性灰褐色羽装",
-        "长尾羽竖起展示",
-        "橙褐色脚爪",
-        "树枝栖息对视"
-      ]
-    }
-  ]
+  "reports": []
 }

@@ -13,10 +13,13 @@ build/
 # Database
 *.db
 *.sqlite3
+*.db-shm
+*.db-wal
 
 # Environment
 .env
-backend/.env
+.env.*
+!.env.example
 
 # IDE
 .vscode/
@@ -41,4 +44,5 @@ logs/
 # AI generated assets
 assets/generated/
 
-frontend/static/tmp
+frontend/static/tmp/*
+!frontend/static/tmp/notices.json

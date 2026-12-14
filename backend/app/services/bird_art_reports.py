@@ -219,6 +219,8 @@ async def report_bird_art_issue(
     """Accept a reported card-art issue and enqueue it for async processing."""
     settings = get_settings()
     normalized_description = description.strip()
+    if not settings.ai_image_enabled:
+        raise ValueError("图片生成服务已停止，暂不接受图片纠错报告")
     if not settings.llm_enabled:
         raise ValueError("图片纠错分析功能暂未开启")
     if bird_id not in game_data.birds:
@@ -265,7 +267,7 @@ async def report_bird_art_issue(
 async def process_bird_art_issue_reports(session: AsyncSession) -> int:
     """Analyze one queued bird-art issue report and enqueue a rerender."""
     settings = get_settings()
-    if not settings.llm_enabled:
+    if not settings.ai_image_enabled or not settings.llm_enabled:
         return 0
 
     result = await session.execute(
@@ -348,7 +350,7 @@ async def process_bird_art_issue_reports(session: AsyncSession) -> int:
 async def retry_failed_bird_art_issue_reports(session: AsyncSession) -> int:
     """Reset failed bird-art issue reports so the AI loop can retry them later."""
     settings = get_settings()
-    if not settings.llm_enabled:
+    if not settings.ai_image_enabled or not settings.llm_enabled:
         return 0
 
     result = await session.execute(

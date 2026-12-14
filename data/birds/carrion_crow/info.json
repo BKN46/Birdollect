@@ -17,38 +17,5 @@
     "flying": "飞行时双足应收拢贴于腹下或自然向后下垂，必须确保双足结构完整对称，不可缺失"
   },
   "updated_at": "2026-04-18T04:30:20.304507+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-18T04:29:38.499045+00:00",
-      "reporter": "winglye",
-      "issue_type": "anomaly",
-      "description": "少一条腿",
-      "behavior_id": "flying",
-      "template_number": 2,
-      "image_file": "flying-2.png",
-      "analysis_summary": "经形态核查，图像中乌鸦仅显示单足，存在明显的肢体缺失异常，需补全另一侧足部以符合小嘴乌鸦正常形态特征",
-      "extracted_traits": [
-        "双足完整",
-        "全身黑色具紫蓝光泽",
-        "喙形较细",
-        "尾羽方形"
-      ]
-    },
-    {
-      "reported_at": "2026-04-18T04:30:20.304469+00:00",
-      "reporter": "winglye",
-      "issue_type": "bird_traits",
-      "description": "少一条腿",
-      "behavior_id": "flying",
-      "template_number": 2,
-      "image_file": "flying-2.png",
-      "analysis_summary": "当前图像存在单足缺失的错误，小嘴乌鸦作为健康成鸟应具备双足，飞行时双足通常收拢贴腹或自然下垂，需修正为双足完整对称的结构",
-      "extracted_traits": [
-        "全身黑色带紫蓝色金属光泽",
-        "双足完整收拢于腹下",
-        "喙较细短",
-        "尾羽方形展开"
-      ]
-    }
-  ]
+  "reports": []
 }

@@ -14,23 +14,5 @@
     "perching": "双爪应从身体正下方自然垂落抓握树枝，身体纵轴与树枝保持约60-75度平衡夹角，确保身体重心线通过爪部支撑点，避免身体过度前倾或扭曲导致与爪部连接角度不自然"
   },
   "updated_at": "2026-04-18T03:18:17.688056+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-18T03:18:17.688018+00:00",
-      "reporter": "winglye",
-      "issue_type": "anomaly",
-      "description": "爪子和身体的角度不对",
-      "behavior_id": "perching",
-      "template_number": 1,
-      "image_file": "perching-1.png",
-      "analysis_summary": "爪子与身体连接角度存在明显力学异常，身体重心与爪部支撑点未对齐，需修正停栖姿态的几何平衡关系以符合鸟类爪部解剖结构",
-      "extracted_traits": [
-        "头顶栗红色",
-        "黑色圆形颊斑",
-        "白色颈侧块斑",
-        "棕褐色上体具黑色纵纹",
-        "短小圆锥形黑喙"
-      ]
-    }
-  ]
+  "reports": []
 }

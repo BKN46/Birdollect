@@ -13,22 +13,5 @@
     "perching": "停栖时身体呈直立姿态，尾羽略向下垂，脚爪紧握树枝"
   },
   "updated_at": "2026-04-17T14:13:40.116104+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-17T14:13:40.116075+00:00",
-      "reporter": "BKN",
-      "issue_type": "quality",
-      "description": "图片整个都是黑的",
-      "behavior_id": "perching",
-      "template_number": 1,
-      "image_file": "perching-1.png",
-      "analysis_summary": "图片全黑无法辨识任何鸟类形态特征，依据达乌里寒鸦物种标准形态与停栖动作提供绘图参考",
-      "extracted_traits": [
-        "全身黑色带紫蓝金属光泽",
-        "后颈灰白色领环",
-        "珍珠白色眼睛",
-        "体型较家鸦小巧"
-      ]
-    }
-  ]
+  "reports": []
 }

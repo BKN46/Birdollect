@@ -12,23 +12,5 @@
   "prompt_hint": "雄性黑枕王鹟，全身羽毛鲜艳的钴蓝色或天蓝色，头顶及后枕部黑色形成枕状斑，后颈有细窄黑色领环，喉部和上胸淡蓝色渐变为白色腹部，停栖于细枝上张口鸣唱，嘴微张露出橙色口腔",
   "behavior_notes": {},
   "updated_at": "2026-04-16T07:37:33.375528+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-16T07:37:33.375482+00:00",
-      "reporter": "syfg",
-      "issue_type": "bird_traits",
-      "description": "颜色不正确",
-      "behavior_id": "singing",
-      "template_number": 3,
-      "image_file": "singing-3.png",
-      "analysis_summary": "玩家报告颜色不正确属实。黑枕王鹟雄性应为鲜艳的钴蓝色，而图中呈现暗淡的蓝灰色调，色彩饱和度不足，疑似混淆了鹊鸲或其他鸟类配色，需修正为明亮的天蓝色主体",
-      "extracted_traits": [
-        "雄性通体钴蓝色羽毛",
-        "头部黑色枕状斑",
-        "后颈黑色细领环",
-        "淡蓝色至白色喉腹",
-        "黑色细喙"
-      ]
-    }
-  ]
+  "reports": []
 }

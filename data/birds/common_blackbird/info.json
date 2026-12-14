@@ -14,23 +14,5 @@
     "preening": "梳羽时头部应自然侧转，喙部轻触翅膀内侧飞羽基部或体羽，翅膀呈半开放松状态，避免过度展开或僵硬角度，保持身体重心平衡"
   },
   "updated_at": "2026-04-18T02:36:45.984634+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-18T02:36:45.984565+00:00",
-      "reporter": "qq295876424",
-      "issue_type": "bird_traits",
-      "description": "梳羽动作不自然",
-      "behavior_id": "preening",
-      "template_number": 2,
-      "image_file": "preening-2.png",
-      "analysis_summary": "当前图片中梳羽动作姿态僵硬，翅膀展开角度 unnatural，喙部与羽毛接触位置生硬，需调整为更自然流畅的梳理姿态",
-      "extracted_traits": [
-        "通体黑色羽毛",
-        "金黄色喙部",
-        "深色腿脚",
-        "中等体型",
-        "圆润体型"
-      ]
-    }
-  ]
+  "reports": []
 }

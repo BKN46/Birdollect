@@ -16,25 +16,5 @@
     "flying": "飞行时双翼平展呈扇形，初级飞羽展开显示黑色端斑，尾羽保持伸直或略微上翘，姿态轻盈飘逸。"
   },
   "updated_at": "2026-04-20T08:27:51.413973+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-20T08:27:51.413926+00:00",
-      "reporter": "eve被搁置了",
-      "issue_type": "bird_traits",
-      "description": "",
-      "behavior_id": "flying",
-      "template_number": 2,
-      "image_file": "flying-2.png",
-      "analysis_summary": "当前图片可能存在翅膀蓝色色调偏灰、飞羽颜色不准确或尾羽末端白色斑块缺失等特征偏差，已按Cyanopica cyanus标准形态纠正，强调天蓝色翅膀与黑色飞羽端部的对比及尾羽白色尖端特征。",
-      "extracted_traits": [
-        "黑色头罩延伸至后颈",
-        "背部淡葡萄灰色",
-        "翅膀覆羽天蓝色",
-        "初级飞羽端部黑色",
-        "尾羽天蓝色末端具白色斑块",
-        "下体纯白色",
-        "黑色细喙"
-      ]
-    }
-  ]
+  "reports": []
 }

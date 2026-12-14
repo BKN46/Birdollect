@@ -15,24 +15,5 @@
     "flying": "飞行中的金眶鸻双腿应向后伸直或贴腹收起，鸟类仅具两条腿，需删除多余的腿部绘制，确保仅显示左右对称的两条腿"
   },
   "updated_at": "2026-04-19T12:59:30.468250+00:00",
-  "reports": [
-    {
-      "reported_at": "2026-04-19T12:59:30.468203+00:00",
-      "reporter": "旅人",
-      "issue_type": "bird_traits",
-      "description": "三条腿？",
-      "behavior_id": "flying",
-      "template_number": 1,
-      "image_file": "flying-1.png",
-      "analysis_summary": "玩家正确指出形态错误，金眶鸻作为鸟类仅有两条腿，当前插画绘制了三条腿，属于明显的解剖结构错误，需修正为正常的双腿结构",
-      "extracted_traits": [
-        "金黄色眼眶",
-        "黑色细颈环",
-        "灰褐色上体",
-        "白色下体",
-        "双翼展开",
-        "双腿后伸"
-      ]
-    }
-  ]
+  "reports": []
 }
